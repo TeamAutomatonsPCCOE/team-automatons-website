@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local assistant notes and settings
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+AGENT.md
+.claude/
+MAKEOVER_PLAN.md
