@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, X } from 'lucide-react';
 import { mat4, quat, vec2, vec3 } from 'gl-matrix';
 import './InfiniteMenu.css';
 
@@ -441,7 +442,7 @@ class ArcballControl {
     EPSILON = 0.1;
     IDENTITY_QUAT = quat.create();
 
-    constructor(canvas, updateCallback) {
+    constructor(canvas, updateCallback, signal) {
         this.canvas = canvas;
         this.updateCallback = updateCallback || (() => null);
 
@@ -450,22 +451,33 @@ class ArcballControl {
         this._rotationVelocity = 0;
         this._combinedQuat = quat.create();
 
+        // Positions are measured from the canvas, so the arcball stays true
+        // wherever the canvas sits on a scrolled page.
+        const setFromEvent = (out, e) => {
+            const rect = canvas.getBoundingClientRect();
+            vec2.set(out, e.clientX - rect.left, e.clientY - rect.top);
+        };
+        const options = signal ? { signal } : undefined;
+
         canvas.addEventListener('pointerdown', e => {
-            vec2.set(this.pointerPos, e.clientX, e.clientY);
+            setFromEvent(this.pointerPos, e);
             vec2.copy(this.previousPointerPos, this.pointerPos);
             this.isPointerDown = true;
-        });
+        }, options);
         canvas.addEventListener('pointerup', () => {
             this.isPointerDown = false;
-        });
+        }, options);
+        canvas.addEventListener('pointercancel', () => {
+            this.isPointerDown = false;
+        }, options);
         canvas.addEventListener('pointerleave', () => {
             this.isPointerDown = false;
-        });
+        }, options);
         canvas.addEventListener('pointermove', e => {
             if (this.isPointerDown) {
-                vec2.set(this.pointerPos, e.clientX, e.clientY);
+                setFromEvent(this.pointerPos, e);
             }
-        });
+        }, options);
 
         canvas.style.touchAction = 'none';
     }
@@ -596,6 +608,11 @@ class InfiniteGridMenu {
     smoothRotationVelocity = 0;
     scaleFactor = 1.0;
     movementActive = false;
+    onReady = null;
+
+    #frameId = 0;
+    #destroyed = false;
+    #listeners = new AbortController();
 
     constructor(canvas, items, onActiveItemChange, onMovementChange, onInit = null, scale = 1.0) {
         this.canvas = canvas;
@@ -629,7 +646,13 @@ class InfiniteGridMenu {
         this.#animate(this.#deltaTime);
         this.#render();
 
-        requestAnimationFrame(t => this.run(t));
+        if (!this.#destroyed) this.#frameId = requestAnimationFrame(t => this.run(t));
+    }
+
+    destroy() {
+        this.#destroyed = true;
+        cancelAnimationFrame(this.#frameId);
+        this.#listeners.abort();
     }
 
     #init() {
@@ -685,7 +708,7 @@ class InfiniteGridMenu {
         this.worldMatrix = mat4.create();
         this.#initTexture();
 
-        this.control = new ArcballControl(this.canvas, deltaTime => this.#onControlUpdate(deltaTime));
+        this.control = new ArcballControl(this.canvas, deltaTime => this.#onControlUpdate(deltaTime), this.#listeners.signal);
 
         this.#updateCameraMatrix();
         this.#updateProjectionMatrix(gl);
@@ -730,9 +753,11 @@ class InfiniteGridMenu {
                 }
             });
 
+            if (this.#destroyed) return;
             gl.bindTexture(gl.TEXTURE_2D, this.tex);
             gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
             gl.generateMipmap(gl.TEXTURE_2D);
+            if (this.onReady) this.onReady(this);
         });
     }
 
@@ -796,7 +821,7 @@ class InfiniteGridMenu {
         gl.enable(gl.CULL_FACE);
         gl.enable(gl.DEPTH_TEST);
 
-        gl.clearColor(0, 0, 0, 0);
+        gl.clearColor(5 / 255, 6 / 255, 10 / 255, 1);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
         gl.uniformMatrix4fv(this.discLocations.uWorldMatrix, false, this.worldMatrix);
@@ -918,117 +943,170 @@ const defaultItems = [
     }
 ];
 
-export default function InfiniteMenu({ items = [], scale = 1.0, onInit }) {
+const NO_ITEMS = [];
+const pad = n => String(n).padStart(2, '0');
+
+export default function InfiniteMenu({ items = NO_ITEMS, scale = 1.0, onInit }) {
     const canvasRef = useRef(null);
     const menuRef = useRef(null);
-    const [activeItem, setActiveItem] = useState(null);
+    const openRef = useRef(null);
+    const closeRef = useRef(null);
+    const [activeIndex, setActiveIndex] = useState(null);
     const [isMoving, setIsMoving] = useState(false);
     const [isExpanded, setIsExpanded] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
         const canvas = canvasRef.current;
-        let sketch;
+        if (!canvas) return undefined;
+        const count = items.length;
 
-        const handleActiveItem = index => {
-            const itemIndex = index % items.length;
-            setActiveItem(items[itemIndex]);
-        };
-        const handleResize = () => {
-            if (menuRef.current) {
-                menuRef.current.resize();
-            }
-        };
+        const menu = new InfiniteGridMenu(
+            canvas,
+            count ? items : defaultItems,
+            index => setActiveIndex(count ? index % count : null),
+            moving => setIsMoving(moving),
+            instance => {
+                if (onInit) onInit(instance);
+            },
+            scale
+        );
+        menu.onReady = () => setIsLoading(false);
+        menuRef.current = menu;
+        menu.run();
 
-        if (canvasRef.current && !menuRef.current) {
-            menuRef.current = new InfiniteGridMenu(
-                canvasRef.current,
-                items.length ? items : defaultItems,
-                (index) => {
-                    // onActiveItemChange
-                    const itemIndex = index % items.length;
-                    setActiveItem(items[itemIndex]);
-                },
-                (moving) => {
-                    // onMovementChange
-                    setIsMoving(moving);
-                },
-                (menu) => {
-                    // onInit (images loaded)
-                    setIsLoading(false);
-                    if (onInit) onInit(menu);
-                },
-                scale
-            );
-
-            menuRef.current.run();
-            window.addEventListener('resize', handleResize);
-        }
+        // The canvas follows its box, which can change without the window resizing.
+        const observer = new ResizeObserver(() => menu.resize());
+        observer.observe(canvas);
 
         return () => {
-            window.removeEventListener('resize', handleResize);
+            observer.disconnect();
+            menu.destroy();
             menuRef.current = null;
         };
     }, [items, onInit, scale]);
 
-    const handleButtonClick = (e) => {
-        e.stopPropagation(); // Prevent closing immediately
+    // The open photo closes on Escape and takes focus while it is open.
+    useEffect(() => {
+        if (!isExpanded) return undefined;
+        closeRef.current?.focus();
+        const onKey = event => {
+            if (event.key !== 'Escape') return;
+            setIsExpanded(false);
+            requestAnimationFrame(() => openRef.current?.focus());
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [isExpanded]);
+
+    const activeItem = activeIndex === null ? null : items[activeIndex];
+    const title = activeItem?.title?.trim() ?? '';
+    const description = activeItem?.description?.trim() ?? '';
+    const settle = isMoving ? 'inactive' : 'active';
+
+    function open(event) {
+        event.stopPropagation();
         if (!activeItem) return;
         setIsExpanded(true);
-    };
+    }
 
-    const handleClose = () => {
+    function close() {
         setIsExpanded(false);
-    };
+        requestAnimationFrame(() => openRef.current?.focus());
+    }
 
     return (
-        <div style={{ position: 'relative', width: '100%', height: '100%' }}>
-            {isLoading && (
-                <div className="absolute inset-0 flex items-center justify-center z-50 pointer-events-none">
-                    <div className="w-12 h-12 border-4 border-purple-500/30 border-t-purple-500 rounded-full animate-spin"></div>
-                </div>
-            )}
+        <div className="relative h-full w-full select-none overflow-hidden">
             <canvas
                 id="infinite-grid-menu-canvas"
                 ref={canvasRef}
-                className={`transition-all duration-500 ease-in-out ${isExpanded ? 'blur-md scale-105' : ''}`}
+                role="img"
+                aria-label="Photo sphere: drag to turn it, release to bring a photo to the front"
+                className={`transition-[filter,scale] duration-500 ease-out-expo ${isExpanded ? 'scale-105 blur-md' : ''}`}
             />
 
-            {/* Modal Overlay */}
-            {isExpanded && activeItem && (
-                <div
-                    className="absolute inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm cursor-zoom-out"
-                    onClick={handleClose}
-                >
-                    <div
-                        className="relative max-w-[90%] max-h-[90%] p-2 rounded-2xl overflow-hidden shadow-2xl transition-transform transform scale-100"
-                        onClick={(e) => e.stopPropagation()} // Prevent closing when clicking image
-                    >
-                        <img
-                            src={activeItem.image}
-                            alt={activeItem.title}
-                            className="w-full h-full object-contain max-h-[85vh] rounded-xl border border-white/10"
-                        />
-                        <button
-                            onClick={handleClose}
-                            className="absolute top-4 right-4 bg-black/50 text-white p-2 rounded-full hover:bg-black/80 transition-colors"
-                        >
-                            ✕
-                        </button>
-                    </div>
+            {/* Edge vignette and a floor for the caption. */}
+            <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_50%,rgb(5_6_10/0.7)_100%)]" />
+            <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-void/90 via-void/40 to-transparent" />
+            <span aria-hidden className="corners pointer-events-none absolute inset-4 rounded-lg opacity-60 md:inset-6" />
+
+            {isLoading && (
+                <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
+                    <p className="flex items-center gap-3 font-mono text-[0.6875rem] uppercase tracking-[0.22em] text-mute">
+                        <span aria-hidden className="inline-block h-1.5 w-1.5 rounded-full bg-signal animate-signal" />
+                        Loading frames
+                    </p>
                 </div>
             )}
 
-            {!isExpanded && activeItem && (
-                <>
-                    <h2 className={`face-title ${isMoving ? 'inactive' : 'active'}`}>{activeItem.title}</h2>
-
-                    <p className={`face-description ${isMoving ? 'inactive' : 'active'}`}> {activeItem.description}</p>
-
-                    <div onClick={handleButtonClick} className={`action-button ${isMoving ? 'inactive' : 'active'}`}>
-                        <p className="action-button-icon">&#x2197;</p>
+            {activeItem && (
+                <div
+                    inert={isExpanded}
+                    className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-end justify-between gap-5 px-6 pb-6 sm:px-8 sm:pb-8 md:px-10 md:pb-10"
+                >
+                    <div className={`infinite-menu-caption ${settle} min-w-0 max-w-xl`}>
+                        <p className="font-mono text-[0.6875rem] uppercase tracking-[0.22em] text-mute tabular-nums">
+                            <span className="text-signal-soft">{pad(activeIndex + 1)}</span> / {pad(items.length)}
+                        </p>
+                        {title && (
+                            <h2 className="mt-3 text-2xl font-semibold leading-tight tracking-[-0.03em] text-ink sm:text-3xl md:text-4xl">
+                                {title}
+                            </h2>
+                        )}
+                        {description && (
+                            <p className="mt-2 max-w-md text-sm leading-relaxed text-mute md:text-base">{description}</p>
+                        )}
                     </div>
-                </>
+
+                    <button
+                        ref={openRef}
+                        type="button"
+                        onClick={open}
+                        tabIndex={isMoving ? -1 : 0}
+                        aria-label={`View ${title || 'this photo'} full size`}
+                        className={`action-button ${settle} pointer-events-auto inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-line-strong bg-void/60 font-mono text-[0.6875rem] uppercase tracking-[0.22em] text-ink backdrop-blur-md hover:border-signal-soft/60 hover:bg-signal/15 w-11 sm:w-auto sm:px-5`}
+                    >
+                        <span className="hidden sm:inline">View</span>
+                        <ArrowUpRight aria-hidden className="h-4 w-4" />
+                    </button>
+                </div>
+            )}
+
+            {isExpanded && activeItem && (
+                <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={title || 'Photo'}
+                    onClick={close}
+                    className="absolute inset-0 z-30 flex cursor-zoom-out items-center justify-center overflow-y-auto bg-void/80 p-4 backdrop-blur-md sm:p-8"
+                >
+                    <figure className="flex max-w-5xl cursor-default flex-col" onClick={event => event.stopPropagation()}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                            src={activeItem.image}
+                            alt={title}
+                            className="max-h-[58svh] w-auto max-w-full rounded-xl border border-line object-contain md:max-h-[64vh]"
+                        />
+                        <figcaption className="mt-4 flex items-start justify-between gap-6">
+                            <div className="min-w-0">
+                                <p className="font-mono text-[0.6875rem] uppercase tracking-[0.22em] text-mute tabular-nums">
+                                    <span className="text-signal-soft">{pad(activeIndex + 1)}</span> / {pad(items.length)}
+                                </p>
+                                {title && <p className="mt-2 text-lg font-medium tracking-[-0.02em] text-ink">{title}</p>}
+                                {description && <p className="mt-1 text-sm leading-relaxed text-mute">{description}</p>}
+                            </div>
+                            <button
+                                ref={closeRef}
+                                type="button"
+                                onClick={close}
+                                className="btn btn-ghost shrink-0 px-4 py-2.5 font-mono text-[0.6875rem] uppercase tracking-[0.22em]"
+                            >
+                                Close
+                                <X aria-hidden className="h-3.5 w-3.5" />
+                            </button>
+                        </figcaption>
+                    </figure>
+                </div>
             )}
         </div>
     );

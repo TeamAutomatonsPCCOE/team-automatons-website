@@ -1,92 +1,70 @@
-"use client";
-
-import React, { useRef } from 'react';
-import { motion } from 'framer-motion';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { Navbar } from '@/components/ui/navbar';
 import { Footer } from '@/components/ui/footer-section';
-import LaserFlow from '@/components/ui/LaserFlow';
+import { PageHero } from '@/components/site/PageHero';
+import { Reveal } from '@/components/site/Reveal';
 import PastAchievements from '@/components/blocks/PastAchievements';
+import { SEASONS } from '@/data/achievements';
+
+const HERO_COLORS = { background: '#05060a', primary: '#8b5cf6', secondary: '#e9d5ff' };
+const ROBOCON_2024 = SEASONS.flatMap((season) => season.records).find((record) => record.title === 'ROBOCON 2024');
 
 export default function AchievementPage() {
-    const revealImgRef = useRef(null);
-
     return (
-        <main className="min-h-screen bg-[#060010] flex flex-col overflow-hidden">
+        <main className="min-h-screen bg-void text-ink">
             <Navbar />
 
-            {/* Laser Section - Starts after Navbar */}
-            <div className="relative w-full flex-1 flex flex-col items-center justify-end mt-20" style={{ minHeight: '50vh' }}>
-                <div className="absolute inset-0 w-full h-full">
-                    <LaserFlow
-                        timeScale={1.0} // Default
-                        wispDensity={1.0}
-                        wispSpeed={15.0}
-                        wispIntensity={0.5}
-                        flowSpeed={0.35}
-                        flowStrength={0.25}
-                        fogIntensity={0.45}
-                        fogScale={0.2} // Reduced scale for "zoomed out" look
-                        fogFallSpeed={0.6}
-                        decay={1.1}
-                        falloffStart={1.2}
-                        horizontalSizing={0.4} // Reduced horizontal size
-                        verticalSizing={2.0}
-                        verticalBeamOffset={-0.45}
-                        color="#cf9eff" // Lighter purple from settings swatch
-                    />
+            <PageHero
+                eyebrow="Achievement"
+                title={
+                    <>
+                        AIR 2{' '}
+                        <span className="mt-3 block text-3xl font-medium tracking-[-0.03em] text-mute sm:text-4xl md:mt-5 md:text-5xl">
+                            in <span className="text-signal-soft">Robocon 2024</span>
+                        </span>
+                    </>
+                }
+                scene="monolith"
+                colors={HERO_COLORS}
+                focus={[0.76, 0.5]}
+            >
+                <div className="mt-10 flex flex-wrap items-center gap-3">
+                    <a href="#record" className="btn btn-primary">
+                        Browse the record
+                        <ArrowDown aria-hidden className="h-4 w-4" />
+                    </a>
+                    {ROBOCON_2024?.videoLink && (
+                        <a href={ROBOCON_2024.videoLink} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
+                            Watch Robocon 2024
+                            <ArrowUpRight aria-hidden className="h-4 w-4 opacity-60" />
+                        </a>
+                    )}
                 </div>
+            </PageHero>
 
-                {/* Achievement Text - Floating to the left of the laser */}
-                <motion.div
-                    initial={{ opacity: 0, x: -50 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 1, delay: 0.5 }}
-                    className="absolute left-[5%] md:left-[10%] bottom-[10%] flex flex-col items-start"
-                >
-                    <div className="flex items-center gap-2 mb-2">
-                        <div className="h-[2px] w-12 bg-[#b026ff]"></div>
-                        <span className="text-purple-300 tracking-widest text-sm uppercase">Achievement</span>
-                    </div>
-                    <h2 className="text-5xl md:text-7xl font-bold text-white mb-2"
-                        style={{ textShadow: '0 0 30px rgba(176, 38, 255, 0.6)' }}
-                    >
-                        AIR 2
-                    </h2>
-                    <p className="text-xl md:text-2xl text-gray-300 font-light">
-                        in <span className="text-purple-400 font-semibold">Robocon 2024</span>
-                    </p>
-                </motion.div>
-            </div>
-
-            {/* Frame Section */}
-            <div className="relative z-10 w-full px-4 md:px-8 pb-8 -mt-4 mb-20">
-                {/* The Frame Container */}
-                <div
-                    className="w-full max-w-7xl mx-auto rounded-[30px] border-2 border-[#b026ff] bg-[#060010] relative overflow-hidden"
-                    style={{
-                        boxShadow: '0 -20px 50px -10px rgba(42, 6, 63, 0.4)', // Matching purple glow at top
-                        borderTop: '2px solid #e0aaff', // Brighter top edge heat effect
-                    }}
-                >
-                    {/* Dotted Grid Pattern */}
-                    <div
-                        className="absolute inset-0 opacity-20 pointer-events-none z-10"
-                        style={{
-                            backgroundImage: 'radial-gradient(circle, rgba(176, 38, 255, 0.4) 1px, transparent 1px)',
-                            backgroundSize: '30px 30px'
-                        }}
-                    />
-
-                    {/* Photo Content - Full Bleed */}
-                    <div className="relative w-full">
-                        <img
-                            src="/achievements/robocon-team.jpg"
-                            alt="Team Automatons"
-                            className="w-full h-auto block"
-                        />
-                    </div>
+            {/* The Robocon 2024 team */}
+            <section aria-label="Team Automatons at Robocon 2024" className="pb-24 md:pb-32">
+                <div className="mx-auto max-w-7xl px-6 md:px-10">
+                    <Reveal>
+                        <figure className="group relative overflow-hidden rounded-xl border border-line bg-panel">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                                src="/achievements/robocon-team.jpg"
+                                alt="Team Automatons"
+                                width={1024}
+                                height={559}
+                                className="block h-auto w-full transition-transform duration-1000 ease-out-expo group-hover:scale-[1.02]"
+                            />
+                            <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-void/70 via-transparent to-transparent" />
+                            <span aria-hidden className="corners pointer-events-none absolute inset-3 rounded-lg opacity-70" />
+                            <figcaption className="absolute inset-x-5 bottom-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 font-mono text-[0.6875rem] uppercase tracking-[0.22em] text-ink/80 md:inset-x-7 md:bottom-6">
+                                <span>Team Automatons</span>
+                                <span className="text-signal-soft">AIR 2 · Robocon 2024</span>
+                            </figcaption>
+                        </figure>
+                    </Reveal>
                 </div>
-            </div>
+            </section>
 
             <PastAchievements />
             <Footer />

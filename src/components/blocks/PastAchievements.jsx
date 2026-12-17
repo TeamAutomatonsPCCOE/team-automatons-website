@@ -1,319 +1,243 @@
+'use client';
 
-"use client";
+import { useEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion, useScroll } from 'motion/react';
+import { ArrowUpRight, Play } from 'lucide-react';
+import { SectionHeading } from '@/components/site/SectionHeading';
+import { Reveal } from '@/components/site/Reveal';
+import { useNavHidden } from '@/components/site/useNavHidden';
+import { RECORD_COUNT, SEASONS } from '@/data/achievements';
 
-import React from 'react';
-import { motion } from 'framer-motion';
+const pad = (n) => String(n).padStart(2, '0');
+const yearId = (year) => `year-${year}`;
+const FIRST_YEAR = SEASONS[SEASONS.length - 1]?.year;
+const LATEST_YEAR = SEASONS[0]?.year;
 
-const legacyData = [
-    {
-        year: "2025",
-        type: "dual",
-        items: [
-            {
-                title: "ROBOCON 2026",
-                description: (
-                    <>
-                        The theme for ABU Robocon 2026 was "Kung Fu Quest" challenging teams to design and program robots to have climb, pick and place autonomously.
-                        <br />
-                        We secured AIR 4th in ROBOCON 2026.
-                    </>
-                ),
-                image: "/achievements/Robocon2026.jpeg"
-            },
-            {
-                title: "IRC 2026",
-                videoLink: "https://youtu.be/tUWYHrXz7LQ?si=QQLvZm7S-nVqcuoP",
-                description: (
-                    <>
-                        International Rover Challenge participation with Kartikeya 2.0.
-                        <br />
-                        We secured World Rank 12th in IRC 2026.
-                        And Got "Best Emerging Team of the Year."
-                    </>
-                ),
-                image: "/achievements/irc2026.jpeg"
-            }
-        ]
-    },
-    // {
-    //     year: "2026",
-    //     type: "dual",
-    //     title: "IRC 2026",
-    //     videoLink: "https://youtu.be/qRU-KDJ08NM?si=fGXrN6pZtbtIWfII",
-    //     description: (
-    //         <>
-    // International Rover Challenge participation with Kartikeya 2.0.
-    // <br />
-    // We secured World Rank 12th in IRC 2026.
-    // And Got "Best Emerging Team of the Year."
-    //         </>
-    //     ),
-    //     image: "/achievements/irc2026.jpeg"
-    // },
-    {
-        year: "2025",
-        type: "dual",
-        items: [
-            {
-                title: "ROBOCON 2025",
-                description: (
-                    <>
-                        The theme for ABU Robocon 2025 was "Robot Basketball," challenging teams to design and program robots to play basketball, focusing on shooting, dribbling, passing, and even dunking.
-                        <br />
-                        We secured AIR 9th in ROBOCON 2025.
-                    </>
-                ),
-                image: "/achievements/image.png"
-            },
-            {
-                title: "IRC 2025",
-                videoLink: "https://youtu.be/7J0k4ZvheAQ?si=YA8VeOxtwdOJ9kxQ",
-                description: (
-                    <>
-                        International Rover Challenge participation with Kartikeya.
-                        <br />
-                        We secured AIR 19th in IRC 2025.
-                    </>
-                ),
-                image: "/achievements/IRC 25 Day1 [DoPy] 39.jpg"
-            }
-        ]
-    },
-    {
-        year: "2024",
-        type: "single",
-        title: "ROBOCON 2024",
-        videoLink: "https://youtu.be/u9XgVcpHGUQ?si=wELGcRULSgiZsxk-",
-        description: (
-            <>
-                The theme for the 2024 Asia-Pacific Broadcasting Union (ABU) Robocon was "Harvest Day", hosted by Vietnam which was inspired by rice cultivation on terraced fields.
-                <br />
-                We secured AIR 2 in ROBOCON 2024.
-            </>
-        ),
-        image: "/achievements/2024_r2_cropped.jpg"
-    },
-    {
-        year: "2023",
-        type: "single",
-        title: "ROBOCON 2023",
-        videoLink: "https://youtu.be/VYY-UYbyTS4?si=uJDM_QN3EllCLVwH",
-        description: (
-            <>
-                The competition is to cast flowers over Angkor Wat by the corporation of a rabbit robot and an elephant robot. The actual competition is "Ring Toss Game" using blue and red rings made of rubber hoses instead of flowers.
-                <br />
-                We secured AIR 13th in ROBOCON 2023.
-            </>
-        ),
-        image: "/achievements/Robots_2023.jpeg"
-    },
-    {
-        year: "2022",
-        title: "ROBOCON 2022",
-        videoLink: "https://youtu.be/ZAfNqOD0Rho?si=BCg3OkFvAGDZRcWC",
-        description: (
-            <>
-                The 2022 competition featured an exhilarating game of Lagori, where robots from two teams—Red and Blue—competed against each other.
-                <br />
-                We secured AIR 3rd in ROBOCON 2022.
-            </>
-        ),
-        image: "/achievements/lagoriwithrobo.jpg"
-    },
-    {
-        year: "2021",
-        title: "ROBOCON 2021",
-        videoLink: "https://youtu.be/sucBw6OjXAg?si=BaSZ_L4MT7pep9zn",
-        description: (
-            <>
-                Throwing arrows into pots, a traditional etiquette and game in ancient China.
-                <br />
-                We secured AIR 4th in ROBOCON 2021.
-            </>
-        ),
-        image: "/achievements/robocon_2021.jpg"
-    },
-    {
-        year: "2020",
-        title: "ROBOCON 2020",
-        videoLink: "https://youtu.be/N7jgzEphvzI?si=tYE9Ojc_TDOoF6gA",
-        description: (
-            <>
-                ROBO RUGBY 7s, a game based on Fiji's national sport, where game field and zones were designed like a rugby ground.
-                <br />
-                We secured AIR 4th in ROBOCON 2020.
-            </>
-        ),
-        image: "/achievements/2020.jpg"
-    },
-    {
-        year: "2019",
-        title: "ROBOCON 2019",
-        videoLink: "https://youtu.be/2xEbPdc8WMg?si=DS1Aii2D0Su3d70r",
-        description: (
-            <>
-                The theme was "Sharing the knowledge". It is related to the Urtuu system of Mongolian tradition.
-                <br />
-                We secured AIR 12th in ROBOCON 2019.
-            </>
-        ),
-        image: "/achievements/mr2_2019.jpg"
-    },
-    {
-        year: "2018",
-        title: "ROBOCON 2018",
-        videoLink: "https://youtu.be/pohmBW16ZXw?si=KsN88tMjp62Vmp98",
-        description: (
-            <>
-                The theme comes from a traditional game in ethnic region of Vietnam, namely ném còn (throwing shuttlecock).
-                <br />
-                We secured AIR 16th in ROBOCON 2018.
-            </>
-        ),
-        image: "/achievements/2018.png"
-    },
-    {
-        year: "2017",
-        title: "ROBOCON 2017",
-        videoLink: "https://youtu.be/yXHCQoKCRLk?si=7UBrbpKNPBm-53uC",
-        description: (
-            <>
-                The theme of ABU ASIA-PACIFIC ROBOCON 2017 was “Asobi”(play) which encouraged playful and original robot designs.
-                <br />
-                We secured AIR 16th in ROBOCON 2017.
-            </>
-        ),
-        image: "/achievements/2017.png"
-    },
-    {
-        year: "2016",
-        title: "ROBOCON 2016",
-        videoLink: "https://youtu.be/pZNNk8EN8DU?si=b0mpBSF_82uctJFt",
-        description: (
-            <>
-                ABU Robocon 2016 was designed to create an awareness of efficient energy consumption and clean and renewable energy utilization.
-                <br />
-                We successfully achieved wireless charging in ROBOCON 2016.
-            </>
-        ),
-        image: "/achievements/2016.png"
-    },
-    {
-        year: "2015",
-        title: "ROBOCON 2015",
-        videoLink: "https://youtu.be/4TOIizkzpss?si=WB1qwJfGDltwWY_X",
-        description: (
-            <>
-                The motive of this contest theme was inspired by the doubles game of badminton.
-                <br />
-                We secured AIR 21st in ROBOCON 2016.
-            </>
-        ),
-        image: "/achievements/2015.png"
-    }
-];
-
-const LegacyCard = ({ data }) => {
-    return (
-        <div className="relative group w-fit mx-auto rounded-2xl p-[2px] overflow-hidden">
-            {/* Spinning Gradient Border */}
-            <div className="absolute inset-[-50%] animate-[spin_2s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#000000_0%,#b026ff_50%,#000000_100%)]" />
-
-            {/* Inner Content Box */}
-            <div className="relative bg-black rounded-2xl overflow-hidden h-full w-full">
-                {/* Background Image - Natural Aspect Ratio constrained to viewport height */}
-                <img
-                    src={data.image}
-                    alt={data.title}
-                    className="w-auto h-auto max-h-[60vh] max-w-full block transition-transform duration-700 group-hover:scale-105"
-                />
-
-                {/* Default overlay (gradient) to make text readable if always valid, but we want hover effect */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent opacity-60 pointer-events-none" />
-
-                {/* Year Label - Always Visible */}
-                <div className="absolute top-4 right-4 bg-purple-600/90 text-white text-xs font-bold px-3 py-1 rounded-full backdrop-blur-md shadow-lg z-20">
-                    {data.year || "LEGACY"}
-                </div>
-
-                {/* Hover Content Overlay */}
-                <div className="absolute inset-0 bg-black/80 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center p-6 text-center z-10">
-                    <h3 className="text-2xl font-bold text-purple-300 mb-2 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
-                        {data.videoLink ? (
-                            <a
-                                href={data.videoLink}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="hover:text-purple-100 hover:underline transition-colors"
-                            >
-                                {data.title}
-                            </a>
-                        ) : (
-                            data.title
-                        )}
-                    </h3>
-                    <p className="text-gray-300 text-sm md:text-base transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300 delay-75">
-                        {data.description}
-                    </p>
-                </div>
-            </div>
-        </div>
+/** A record's photograph, uncovered from the bottom edge as it scrolls in. */
+function Plate({ record, className = '' }) {
+    const reduced = useReducedMotion();
+    const frame = `group relative overflow-hidden rounded-xl border border-line bg-panel ${className}`;
+    const photo = (
+        <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+                src={record.image}
+                alt={record.title}
+                loading="lazy"
+                decoding="async"
+                className="block h-auto max-h-[78vh] w-full object-cover transition-transform duration-1000 ease-out-expo group-hover:scale-[1.03]"
+            />
+            <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-void/45 via-transparent to-transparent" />
+            <span aria-hidden className="corners pointer-events-none absolute inset-3 rounded-lg opacity-60" />
+        </>
     );
-};
 
-const PastAchievements = () => {
+    if (reduced) return <figure className={frame}>{photo}</figure>;
     return (
-        <section className="py-20 relative overflow-hidden bg-[#060010]">
-            {/* Background Elements */}
-            <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-purple-900/10 rounded-full blur-[120px] pointer-events-none" />
+        <motion.figure
+            className={frame}
+            initial={{ opacity: 0, clipPath: 'inset(0% 0% 18% 0% round 0.75rem)' }}
+            whileInView={{ opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 0.75rem)' }}
+            viewport={{ once: true, margin: '0px 0px -12% 0px' }}
+            transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
+        >
+            {photo}
+        </motion.figure>
+    );
+}
 
-            <div className="container mx-auto px-8 md:px-32 max-w-5xl">
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    className="mb-16 text-center"
-                >
-                    <h2 className="text-4xl md:text-6xl font-bold mb-4 text-white">
-                        Our <span className="text-purple-500">Legacy</span>
-                    </h2>
-                    <p className="text-gray-400 max-w-2xl mx-auto">
-                        A decade of excellence, innovation, and engineering marvels.
+/** One entry: photograph and text side by side, the sides swapping down the page. */
+function Record({ record, year, flip }) {
+    return (
+        <article className="grid items-center gap-8 md:grid-cols-12 md:gap-10">
+            <Plate record={record} className={`md:col-span-7 ${flip ? 'md:order-2' : ''}`} />
+            <div className={`md:col-span-5 ${flip ? 'md:order-1' : ''}`}>
+                <Reveal>
+                    <p className="flex items-center gap-3 font-mono text-[0.6875rem] uppercase tracking-[0.22em] text-mute">
+                        <span className="text-signal-soft">No. {pad(record.number)}</span>
+                        <span aria-hidden className="h-px w-6 bg-line-strong" />
+                        <span>{year}</span>
                     </p>
-                </motion.div>
-
-                <div className="flex flex-col gap-12">
-                    {legacyData.map((yearData, index) => (
-                        <motion.div
-                            key={index}
-                            initial={{ opacity: 0, y: 50 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true, margin: "-100px" }}
-                            transition={{ duration: 0.5, delay: index * 0.05 }}
-                            className="w-full"
+                </Reveal>
+                <Reveal delay={0.06}>
+                    <h4 className="display mt-5 text-4xl text-ink xl:text-5xl">{record.title}</h4>
+                </Reveal>
+                <Reveal delay={0.12}>
+                    <p className="mt-6 text-base leading-relaxed text-mute md:text-[1.05rem] [&_strong]:mt-4 [&_strong]:block [&_strong]:font-medium [&_strong]:text-ink">
+                        {record.description}
+                    </p>
+                </Reveal>
+                {record.videoLink && (
+                    <Reveal delay={0.18}>
+                        <a
+                            href={record.videoLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn btn-ghost mt-8"
+                            aria-label={`Watch ${record.title} on YouTube`}
                         >
-                            {/* Year Header */}
-                            <div className="flex items-center gap-4 mb-6">
-                                <div className="h-[1px] flex-1 bg-purple-500/30"></div>
-                                <h3 className="text-3xl font-bold text-white/50">{yearData.year}</h3>
-                                <div className="h-[1px] flex-1 bg-purple-500/30"></div>
-                            </div>
+                            <Play aria-hidden className="h-3.5 w-3.5" />
+                            Watch on YouTube
+                            <ArrowUpRight aria-hidden className="h-4 w-4 opacity-60" />
+                        </a>
+                    </Reveal>
+                )}
+            </div>
+        </article>
+    );
+}
 
-                            {/* Content Grid */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                {yearData.type === 'dual' ? (
-                                    <>
-                                        <LegacyCard data={{ ...yearData.items[0], year: yearData.year }} />
-                                        <LegacyCard data={{ ...yearData.items[1], year: yearData.year }} />
-                                    </>
-                                ) : (
-                                    <div className="md:col-span-2">
-                                        <LegacyCard data={yearData} />
-                                    </div>
-                                )}
+/**
+ * The achievement page's record: every season from the newest down, with a
+ * sticky index of years on wide screens that follows the reader and jumps
+ * between seasons.
+ */
+const PastAchievements = () => {
+    const [activeYear, setActiveYear] = useState(LATEST_YEAR);
+    const recordRef = useRef(null);
+    const reduced = useReducedMotion();
+    const tucked = useNavHidden();
+    const { scrollYProgress } = useScroll({ target: recordRef, offset: ['start 50%', 'end 50%'] });
+
+    // The season crossing the middle of the screen is the one being read.
+    useEffect(() => {
+        const root = recordRef.current;
+        if (!root) return undefined;
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) setActiveYear(entry.target.dataset.year);
+                });
+            },
+            { rootMargin: '-48% 0px -48% 0px' },
+        );
+        root.querySelectorAll('[data-year]').forEach((section) => observer.observe(section));
+        return () => observer.disconnect();
+    }, []);
+
+    const jump = (event, year) => {
+        const target = document.getElementById(yearId(year));
+        if (!target) return;
+        event.preventDefault();
+        target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    };
+
+    const activeIndex = Math.max(0, SEASONS.findIndex((season) => season.year === activeYear));
+
+    return (
+        <section id="record" aria-labelledby="record-title" className="scroll-mt-20 border-t border-line py-24 md:py-32">
+            <div className="mx-auto max-w-7xl px-6 md:px-10">
+                <div className="flex flex-col gap-10 md:flex-row md:items-end md:justify-between">
+                    <SectionHeading
+                        index="01"
+                        eyebrow="The record"
+                        title={
+                            <span id="record-title">
+                                Our <span className="text-signal-soft">Legacy</span>
+                            </span>
+                        }
+                        intro="A decade of excellence, innovation, and engineering marvels."
+                    />
+                    <Reveal delay={0.2}>
+                        <p className="flex items-center gap-3 font-mono text-[0.6875rem] uppercase tracking-[0.22em] text-mute md:pb-2">
+                            <span className="text-ink">{pad(RECORD_COUNT)}</span> entries
+                            <span aria-hidden className="h-px w-6 bg-line-strong" />
+                            {FIRST_YEAR} – {LATEST_YEAR}
+                        </p>
+                    </Reveal>
+                </div>
+
+                <div className="mt-16 grid gap-10 md:mt-24 lg:grid-cols-12 lg:gap-12">
+                    {/* Year index */}
+                    <aside className="hidden lg:col-span-3 lg:block">
+                        <nav
+                            aria-label="Seasons"
+                            className={`sticky transition-[top] duration-500 ease-out-expo ${tucked ? 'top-10' : 'top-28'}`}
+                        >
+                            <p className="eyebrow">Season index</p>
+                            <div className="relative mt-6 pl-5">
+                                <span aria-hidden className="absolute inset-y-0 left-0 w-px bg-line" />
+                                <motion.span
+                                    aria-hidden
+                                    className="absolute inset-y-0 left-0 w-px origin-top bg-signal"
+                                    style={{ scaleY: scrollYProgress }}
+                                />
+                                <ol>
+                                    {SEASONS.map((season) => {
+                                        const active = season.year === activeYear;
+                                        return (
+                                            <li key={season.year}>
+                                                <a
+                                                    href={`#${yearId(season.year)}`}
+                                                    onClick={(event) => jump(event, season.year)}
+                                                    aria-current={active ? 'location' : undefined}
+                                                    className={`group flex items-center gap-3 py-1.5 font-mono text-sm tabular-nums transition-colors duration-300 ${
+                                                        active ? 'text-ink' : 'text-dim hover:text-mute'
+                                                    }`}
+                                                >
+                                                    <span
+                                                        aria-hidden
+                                                        className={`h-px transition-all duration-500 ease-out-expo ${
+                                                            active ? 'w-6 bg-signal-soft' : 'w-3 bg-line-strong group-hover:w-4'
+                                                        }`}
+                                                    />
+                                                    {season.year}
+                                                    {season.records.length > 1 && (
+                                                        <span className="text-[0.625rem] tracking-[0.16em] text-dim">
+                                                            ×{season.records.length}
+                                                        </span>
+                                                    )}
+                                                </a>
+                                            </li>
+                                        );
+                                    })}
+                                </ol>
                             </div>
-                        </motion.div>
-                    ))}
+                            <p className="eyebrow mt-8 tabular-nums">
+                                Season <span className="text-ink">{pad(activeIndex + 1)}</span> / {pad(SEASONS.length)}
+                            </p>
+                        </nav>
+                    </aside>
+
+                    {/* Seasons */}
+                    <div ref={recordRef} className="relative lg:col-span-9">
+                        {SEASONS.map((season) => {
+                            const active = season.year === activeYear;
+                            return (
+                                <section
+                                    key={season.year}
+                                    id={yearId(season.year)}
+                                    data-year={season.year}
+                                    aria-labelledby={`${yearId(season.year)}-label`}
+                                    className="scroll-mt-24 border-t border-line pb-20 pt-8 md:pb-28 md:pt-10"
+                                >
+                                    <header className="flex items-end justify-between gap-6">
+                                        <h3
+                                            id={`${yearId(season.year)}-label`}
+                                            className={`font-mono text-6xl font-medium leading-none tracking-[-0.07em] tabular-nums transition-colors duration-700 md:text-8xl ${
+                                                active ? 'text-ink' : 'text-ink/25'
+                                            }`}
+                                        >
+                                            {season.year}
+                                        </h3>
+                                        <p className="eyebrow pb-1 md:pb-2">
+                                            {season.records.length === 1 ? '1 entry' : `${season.records.length} entries`}
+                                        </p>
+                                    </header>
+                                    <div className="mt-10 space-y-16 md:mt-14 md:space-y-24">
+                                        {season.records.map((record) => (
+                                            <Record
+                                                key={record.title}
+                                                record={record}
+                                                year={season.year}
+                                                flip={record.number % 2 === 0}
+                                            />
+                                        ))}
+                                    </div>
+                                </section>
+                            );
+                        })}
+                    </div>
                 </div>
             </div>
         </section>

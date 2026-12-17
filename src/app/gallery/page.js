@@ -1,5 +1,7 @@
-
-import { Navbar } from '@/components/ui/navbar'
+import { Move } from 'lucide-react';
+import { Navbar } from '@/components/ui/navbar';
+import { Footer } from '@/components/ui/footer-section';
+import { Reveal } from '@/components/site/Reveal';
 import InfiniteMenu from '@/components/ui/InfiniteMenu';
 import { getCloudinaryUrl } from '@/lib/cloudinary';
 
@@ -178,7 +180,6 @@ const items = [
         title: 'Robocon 2025',
         description: 'Team Automatons in Robocon 2025.'
     },
-
     {
         image: '/gallery/IRC 25 Day1 [DoPy] 21.jpg',
         link: '#',
@@ -211,23 +212,55 @@ const items = [
     }
 ];
 
+const sphereItems = items.map(item => ({
+    ...item,
+    image: getCloudinaryUrl(item.image, 'w_800')
+}));
+
 export default function GalleryPage() {
     return (
-        <main className="bg-black min-h-screen text-white relative overflow-hidden">
+        <main className="min-h-screen bg-void text-ink">
             <Navbar />
 
-            {/* Background Gradient */}
-            <div className="absolute inset-0 z-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-purple-900/40 via-black to-black opacity-50 pointer-events-none" />
+            <section aria-labelledby="gallery-title" className="flex flex-col md:h-svh md:min-h-[680px]">
+                {/* Intro */}
+                <div className="mx-auto w-full max-w-7xl px-6 pb-8 pt-28 md:px-10 md:pb-10 md:pt-32">
+                    <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+                        <div>
+                            <Reveal>
+                                <p className="eyebrow flex items-center gap-3">
+                                    <span aria-hidden className="inline-block h-1.5 w-1.5 rounded-full bg-signal animate-signal" />
+                                    Gallery
+                                </p>
+                            </Reveal>
+                            <Reveal delay={0.08}>
+                                <h1 id="gallery-title" className="display mt-5 text-5xl text-ink sm:text-6xl md:text-7xl">
+                                    Moments in <span className="text-signal-soft">orbit</span>
+                                </h1>
+                            </Reveal>
+                        </div>
+                        <Reveal delay={0.16}>
+                            <p className="flex items-center gap-3 font-mono text-[0.6875rem] uppercase tracking-[0.22em] text-mute md:pb-2">
+                                <Move aria-hidden className="h-3.5 w-3.5 text-signal-soft" />
+                                Drag to explore
+                                <span aria-hidden className="h-px w-6 bg-line-strong" />
+                                <span>
+                                    <span className="text-ink">{items.length}</span> frames
+                                </span>
+                            </p>
+                        </Reveal>
+                    </div>
+                </div>
 
-            <div className="absolute inset-0 pt-20 h-screen w-full z-10">
-                <InfiniteMenu
-                    items={items.map(item => ({
-                        ...item,
-                        image: getCloudinaryUrl(item.image, 'w_800')
-                    }))}
-                    scale={1.5}
-                />
-            </div>
+                {/* The sphere */}
+                <div className="relative h-[74svh] min-h-[440px] border-y border-line md:h-auto md:min-h-0 md:flex-1">
+                    <div className="absolute inset-0">
+                        <InfiniteMenu items={sphereItems} scale={1.5} />
+                    </div>
+                </div>
+            </section>
+
+            <Footer />
         </main>
     );
 }
