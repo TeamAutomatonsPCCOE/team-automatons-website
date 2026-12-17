@@ -1,8 +1,15 @@
 @import "tailwindcss";
 
+/*
+ * Team Automatons design system: "mission control".
+ * Near-black void, graphite panels with hairline edges, violet signal colour
+ * carried over from the original purple, Mars orange reserved for the IRC
+ * story. Geist for display, Geist Mono for labels and meta.
+ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #05060a;
+  --foreground: #ededf2;
 }
 
 @theme inline {
@@ -10,33 +17,182 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  --color-void: #05060a;
+  --color-panel: #0b0d13;
+  --color-panel-2: #11141c;
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-line-strong: rgb(255 255 255 / 0.16);
+  --color-ink: #ededf2;
+  --color-mute: #9a9cad;
+  --color-dim: #626578;
+  --color-signal: #8b5cf6;
+  --color-signal-soft: #c4b5fd;
+  --color-signal-deep: #4c1d95;
+  --color-mars: #ff6b3d;
+  --color-mars-soft: #ffb08f;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--background);
+  color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: #4c1d95 #05060a;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: "ss01", "cv11";
+  text-rendering: optimizeLegibility;
 }
 
+::selection {
+  background: rgb(139 92 246 / 0.45);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid #c4b5fd;
+  outline-offset: 3px;
+}
+
+/* Lenis smooth scroll. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Scrollbar. */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #05060a;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #4c1d95 0%, #8b5cf6 100%);
+  border-radius: 5px;
+  border: 2px solid #05060a;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #6d28d9 0%, #a78bfa 100%);
+}
+
+@layer components {
+  /* Small mono label above headings and on meta lines. */
+  .eyebrow {
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-mute);
+  }
+
+  /* Large display type: tight, heavy, slightly condensed by tracking. */
+  .display {
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 0.92;
+    text-wrap: balance;
+  }
+
+  /* Graphite panel with a hairline edge. */
+  .panel {
+    position: relative;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0.01)), var(--color-panel);
+    border: 1px solid var(--color-line);
+    border-radius: 1rem;
+  }
+
+  /* Corner registration marks, as on an engineering drawing. */
+  .corners {
+    --c: rgb(196 181 253 / 0.55);
+    --l: 12px;
+    background-image:
+      linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)),
+      linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)),
+      linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)),
+      linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c));
+    background-repeat: no-repeat;
+    background-size:
+      var(--l) 1px, 1px var(--l), var(--l) 1px, 1px var(--l),
+      var(--l) 1px, 1px var(--l), var(--l) 1px, 1px var(--l);
+    background-position:
+      0 0, 0 0, 100% 0, 100% 0,
+      0 100%, 0 100%, 100% 100%, 100% 100%;
+  }
+
+  /* Hairline blueprint grid. */
+  .grid-lines {
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+
+  /* Buttons. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    border-radius: 999px;
+    padding: 0.85rem 1.4rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    transition:
+      background-color 0.3s var(--ease-out-expo),
+      color 0.3s var(--ease-out-expo),
+      border-color 0.3s var(--ease-out-expo),
+      transform 0.3s var(--ease-out-expo);
+  }
+  .btn:active {
+    transform: scale(0.98);
+  }
+  .btn-primary {
+    background: #ededf2;
+    color: #05060a;
+  }
+  .btn-primary:hover {
+    background: #c4b5fd;
+  }
+  .btn-ghost {
+    border: 1px solid var(--color-line-strong);
+    color: var(--color-ink);
+    background: rgb(255 255 255 / 0.02);
+  }
+  .btn-ghost:hover {
+    border-color: rgb(196 181 253 / 0.6);
+    background: rgb(139 92 246 / 0.12);
+  }
+}
+
+/* Kept for sections that still use them. */
 @keyframes slideUp {
   from {
     opacity: 0;
     transform: translateY(50px);
   }
-
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
-
 .animate-slide-up {
   animation: slideUp 0.8s ease-out forwards;
 }
@@ -45,12 +201,10 @@ body {
   0% {
     transform: translateX(0);
   }
-
   100% {
     transform: translateX(-50%);
   }
 }
-
 .animate-scroll {
   animation: scroll var(--animation-duration, 40s) linear infinite;
 }
@@ -59,57 +213,49 @@ body {
   0% {
     transform: translate(0px, 0px) scale(1);
   }
-
   33% {
     transform: translate(30px, -50px) scale(1.1);
   }
-
   66% {
     transform: translate(-20px, 20px) scale(0.9);
   }
-
   100% {
     transform: translate(0px, 0px) scale(1);
   }
 }
-
 .animate-blob {
   animation: blob 7s infinite;
 }
-
 .animation-delay-2000 {
   animation-delay: 2s;
 }
-
 .animation-delay-4000 {
   animation-delay: 4s;
 }
 
-/* Custom Scrollbar - Purple Theme */
-::-webkit-scrollbar {
-  width: 10px;
+/* A slow pulse for live indicators. */
+@keyframes signal-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+}
+.animate-signal {
+  animation: signal-pulse 2.4s ease-in-out infinite;
 }
 
-::-webkit-scrollbar-track {
-  background: #0a0a0a;
-  /* Dark background matching the page */
-}
-
-::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #7e22ce 0%, #a855f7 100%);
-  /* Purple gradient */
-  border-radius: 5px;
-  border: 2px solid #0a0a0a;
-  /* Padding effect */
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #9333ea 0%, #c084fc 100%);
-  /* Brighter on hover */
-}
-
-/* Standard Scrollbar Support */
-html {
-  scrollbar-width: thin;
-  scrollbar-color: #7e22ce #0a0a0a;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

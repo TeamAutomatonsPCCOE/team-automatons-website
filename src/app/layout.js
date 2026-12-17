@@ -1,6 +1,7 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import SiteIntro from "@/components/ui/SiteIntro";
+import { SmoothScroll } from "@/components/site/SmoothScroll";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -11,6 +12,11 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
+
+export const viewport = {
+  themeColor: "#05060a",
+  colorScheme: "dark",
+};
 
 export const metadata = {
   title: "Team Automatons | PCCOE",
@@ -42,8 +48,9 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased overflow-x-hidden`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased overflow-x-hidden bg-void text-ink`}
       >
+        <SmoothScroll />
         <SiteIntro enableAudio={false} />
         {children}
       </body>

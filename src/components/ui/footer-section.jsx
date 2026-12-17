@@ -1,7 +1,8 @@
 'use client';
-import React from 'react';
+
+import Link from 'next/link';
 import { motion, useReducedMotion } from 'motion/react';
-import { FacebookIcon, FrameIcon, InstagramIcon, LinkedinIcon, YoutubeIcon, ChevronDown } from 'lucide-react';
+import { ArrowUpRight, FacebookIcon, InstagramIcon, LinkedinIcon, YoutubeIcon } from 'lucide-react';
 
 const footerLinks = [
     {
@@ -32,121 +33,86 @@ const footerLinks = [
 ];
 
 export function Footer() {
+    const reduced = useReducedMotion();
     return (
-        <footer className="relative w-full max-w-[95%] mx-auto flex flex-col items-center justify-center border-t border-white/10 bg-[radial-gradient(35%_128px_at_50%_0%,theme(backgroundColor.purple.500/10%),transparent)] px-6 py-12 lg:py-20 md:rounded-t-[3rem] text-white">
-            {/* Top glowing line */}
-            <div className="absolute top-0 right-1/2 left-1/2 h-px w-1/3 -translate-x-1/2 -translate-y-1/2 rounded-full blur bg-purple-500/50" />
+        <footer className="relative isolate overflow-hidden border-t border-line bg-void text-ink">
+            <div aria-hidden className="grid-lines pointer-events-none absolute inset-0 -z-10 opacity-50 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" />
+            <div aria-hidden className="pointer-events-none absolute left-1/2 top-0 -z-10 h-px w-2/3 -translate-x-1/2 bg-gradient-to-r from-transparent via-signal to-transparent" />
+            <div aria-hidden className="pointer-events-none absolute left-1/2 top-0 -z-10 h-64 w-[60rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-signal/15 blur-3xl" />
 
-            <div className="grid w-full gap-10 xl:grid-cols-3 xl:gap-12 place-items-center text-center">
-                <AnimatedContainer className="space-y-6 flex flex-col items-center">
-                    <div className="flex items-center justify-center gap-3">
-                        <img
-                            src="/logo.png"
-                            alt="Team Automatons Logo"
-                            className="h-12 w-auto filter invert brightness-0 invert"
-                        />
-                        <span className="text-2xl font-bold">Team Automatons</span>
+            <div className="mx-auto max-w-7xl px-6 pt-20 md:px-10 md:pt-28">
+                <div className="grid gap-14 lg:grid-cols-[1.2fr_2fr]">
+                    <div>
+                        <div className="flex items-center gap-3">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src="/logo.png" alt="Team Automatons Logo" className="h-10 w-auto brightness-0 invert" />
+                            <span className="text-xl font-semibold tracking-tight">Team Automatons</span>
+                        </div>
+                        <p className="mt-6 max-w-sm text-2xl font-medium leading-snug tracking-tight text-ink/90">
+                            Rising to the challenge raised by dreams.
+                        </p>
+                        <p className="eyebrow mt-6">PCCOE · Pune · India</p>
                     </div>
-                    <p className="text-gray-400 mt-8 text-base md:mt-0 max-w-sm mx-auto">
-                        Rising to the challenge raised by dreams.
-                    </p>
-                    <p className="text-gray-500 text-sm">
-                        © {new Date().getFullYear()} Team Automatons. All rights reserved.
-                    </p>
-                </AnimatedContainer>
 
-                <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-0 sm:gap-10 xl:col-span-2 xl:mt-0 w-full justify-items-center">
-                    {footerLinks.map((section, index) => (
-                        <FooterColumn key={section.label} section={section} index={index} />
-                    ))}
+                    <div className="grid grid-cols-2 gap-10 sm:grid-cols-3">
+                        {footerLinks.map((section) => (
+                            <div key={section.label}>
+                                <h3 className="eyebrow text-signal-soft">{section.label}</h3>
+                                <ul className="mt-5 space-y-3">
+                                    {section.links.map((link) => {
+                                        const external = link.href.startsWith('http');
+                                        const Icon = link.icon;
+                                        const className = 'group inline-flex items-center gap-2 text-[0.95rem] text-mute transition-colors hover:text-ink';
+                                        const body = (
+                                            <>
+                                                {Icon && <Icon className="h-4 w-4" />}
+                                                <span>{link.title}</span>
+                                                {external && <ArrowUpRight className="h-3.5 w-3.5 -translate-x-1 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-60" />}
+                                            </>
+                                        );
+                                        return (
+                                            <li key={link.title}>
+                                                {external ? (
+                                                    <a href={link.href} target="_blank" rel="noopener noreferrer" className={className}>
+                                                        {body}
+                                                    </a>
+                                                ) : (
+                                                    <Link href={link.href} className={className}>
+                                                        {body}
+                                                    </Link>
+                                                )}
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+
+                <div className="mt-20 flex flex-col justify-between gap-4 border-t border-line py-6 text-sm text-dim sm:flex-row">
+                    <p>© {new Date().getFullYear()} Team Automatons. All rights reserved.</p>
+                    <button
+                        type="button"
+                        onClick={() => window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })}
+                        className="eyebrow self-start transition-colors hover:text-ink sm:self-auto"
+                    >
+                        Back to top ↑
+                    </button>
                 </div>
             </div>
+
+            {/* The name, set across the full width as a sign-off. */}
+            <motion.p
+                aria-hidden
+                className="pointer-events-none select-none whitespace-nowrap text-center text-[15.5vw] font-semibold leading-[0.78] tracking-[-0.06em] text-transparent [-webkit-text-stroke:1px_rgb(196_181_253_/_0.28)]"
+                initial={reduced ? false : { opacity: 0, y: 60 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+            >
+                AUTOMATONS
+            </motion.p>
         </footer>
     );
-};
-
-function FooterColumn({ section, index }) {
-    const [isOpen, setIsOpen] = React.useState(false);
-    const [isMobile, setIsMobile] = React.useState(false);
-
-    React.useEffect(() => {
-        const checkMobile = () => setIsMobile(window.innerWidth < 1024);
-        const checkPhone = () => setIsMobile(window.innerWidth < 640);
-
-        checkPhone();
-        window.addEventListener('resize', checkPhone);
-        return () => window.removeEventListener('resize', checkPhone);
-    }, []);
-
-    const showContent = isMobile ? isOpen : true;
-
-    return (
-        <AnimatedContainer delay={0.1 + index * 0.1} className="w-full sm:w-auto">
-            <div className={`flex flex-col items-center w-full ${isMobile ? 'border-b border-white/10' : 'mb-4 md:mb-0'}`}>
-                {/* Header: Clickable only on mobile */}
-                <button
-                    onClick={() => isMobile && setIsOpen(!isOpen)}
-                    className={`flex items-center justify-between w-full sm:w-auto sm:justify-center group ${isMobile ? 'cursor-pointer py-4' : 'cursor-default'}`}
-                >
-                    <h3 className={`text-lg font-semibold text-purple-300 ${isMobile ? 'mb-0' : 'mb-4'}`}>{section.label}</h3>
-
-                    {/* Chevron: Visible only on mobile */}
-                    {isMobile && (
-                        <motion.div
-                            animate={{ rotate: isOpen ? 180 : 0 }}
-                            className="text-purple-400"
-                        >
-                            <ChevronDown className="size-5" />
-                        </motion.div>
-                    )}
-                </button>
-
-                {/* Content */}
-                <motion.ul
-                    initial={false}
-                    animate={{
-                        height: showContent ? "auto" : 0,
-                        opacity: showContent ? 1 : 0,
-                        marginBottom: (isMobile && showContent) ? 16 : 0
-                    }}
-                    transition={{ duration: 0.3 }}
-                    className={`text-gray-400 space-y-3 text-base flex flex-col items-center overflow-hidden w-full`}
-                >
-                    {section.links.map((link) => (
-                        <li key={link.title}>
-                            <a
-                                href={link.href}
-                                target={link.href.startsWith('http') ? "_blank" : undefined}
-                                rel={link.href.startsWith('http') ? "noopener noreferrer" : undefined}
-                                className="hover:text-white hover:scale-105 inline-flex items-center gap-2 transition-all duration-300 py-1"
-                            >
-                                {link.icon && <link.icon className="size-5 text-purple-400" />}
-                                {link.title}
-                            </a>
-                        </li>
-                    ))}
-                </motion.ul>
-            </div>
-        </AnimatedContainer>
-    );
 }
-
-function AnimatedContainer({ className, delay = 0.1, children }) {
-    const shouldReduceMotion = useReducedMotion();
-
-    if (shouldReduceMotion) {
-        return <div className={className}>{children}</div>;
-    }
-
-    return (
-        <motion.div
-            initial={{ filter: 'blur(4px)', translateY: -8, opacity: 0 }}
-            whileInView={{ filter: 'blur(0px)', translateY: 0, opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ delay, duration: 0.8 }}
-            className={className}
-        >
-            {children}
-        </motion.div>
-    );
-};
