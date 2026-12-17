@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useRef, useEffect, useState } from 'react';
 import { getCloudinaryUrl } from '@/lib/cloudinary';
-
+import { SectionHeading } from '@/components/site/SectionHeading';
+import { Reveal } from '@/components/site/Reveal';
 
 const missions = [
     {
@@ -35,109 +35,112 @@ const missions = [
     }
 ];
 
-const AnimatedBlock = ({ mission, index, isAlternate, isLast }) => {
-    const [isVisible, setIsVisible] = useState(false);
-    const ref = useRef(null);
+const pad = (n) => String(n).padStart(2, '0');
+const slug = (id) => `mission-${id.toLowerCase().replace(/[^a-z0-9]+/g, '')}`;
 
-    useEffect(() => {
-        const observer = new IntersectionObserver(
-            ([entry]) => {
-                if (entry.isIntersecting) {
-                    setIsVisible(true);
-                    observer.disconnect();
-                }
-            },
-            { threshold: 0.2 }
-        );
+/** The first sentence leads in a brighter tone; the rest follows. */
+function splitLead(text) {
+    const end = text.indexOf('. ');
+    return end === -1 ? [text, ''] : [text.slice(0, end + 1), text.slice(end + 2)];
+}
 
-        if (ref.current) {
-            observer.observe(ref.current);
-        }
-
-        return () => observer.disconnect();
-    }, []);
-
+/** A photo of any shape in a fixed frame: the image whole, over a soft blur of itself. */
+function MissionImage({ mission, index }) {
+    const src = getCloudinaryUrl(mission.image);
     return (
-        <div
-            ref={ref}
-            className={`flex flex-col lg:flex-row ${isAlternate ? 'lg:flex-row-reverse' : ''} gap-12 lg:gap-24 items-center ${isLast ? '' : 'mb-20'} transition-all duration-500 ease-out transform ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-20'}`}
-        >
-            {/* Image Side with Always Glowing Border */}
-            <div className="w-full lg:w-1/2">
-                <div className="relative p-[4px] rounded-[40px] overflow-hidden group w-full aspect-video">
-                    {/* Spinning Gradient Border - Always Visible */}
-                    <div className="absolute inset-[-150%] animate-[spin_4s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#000000_0%,#7e22ce_50%,#000000_100%)] opacity-100" />
-
-                    {/* Inner Black Box */}
-                    <div className="relative w-full h-full bg-black rounded-[36px] overflow-hidden">
-                        <img
-                            src={getCloudinaryUrl(mission.image)}
-                            alt={mission.title}
-                            className="w-full h-full object-contain opacity-80 group-hover:opacity-100 transition-opacity duration-500"
-                        />
-                    </div>
-                </div>
-            </div>
-
-            {/* Text Side */}
-            <div className="w-full lg:w-1/2 relative">
-                {/* Decorative Side Line */}
-                <div className={`absolute ${isAlternate ? 'right-0 lg:-right-8' : 'left-0 lg:-left-8'} top-0 bottom-0 w-[1px] bg-gradient-to-b from-purple-500/0 via-purple-500/50 to-purple-500/0 hidden lg:block`} />
-
-                <div className="flex flex-col space-y-6">
-                    <div>
-                        <div className="flex items-center gap-3 mb-3">
-                            <div className="h-[1px] w-8 bg-purple-500"></div>
-                            <h2 className="text-purple-400 font-bold tracking-[0.2em] text-sm uppercase">{mission.id}</h2>
-                        </div>
-                        <h3 className="text-4xl md:text-5xl font-bold text-white leading-tight">
-                            {mission.subtitle}
-                        </h3>
-                    </div>
-
-                    <div className="text-lg text-gray-400 leading-relaxed font-light">
-                        <p>{mission.description}</p>
-                    </div>
-
-                    <div className="pt-4">
-                        <div className="p-4 bg-purple-900/10 border border-purple-500/20 rounded-2xl backdrop-blur-sm inline-block">
-                            {/* Placeholder for specific mission stats or icon */}
-                            <p className="text-gray-300 text-sm flex items-center gap-2">
-                                <span className="text-purple-400">✦</span>
-                                {mission.title}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <figure className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-line bg-panel">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={src} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-35 blur-2xl" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+                src={src}
+                alt={mission.title}
+                className="relative h-full w-full object-contain transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
+            />
+            <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-void/80 to-transparent" />
+            <span aria-hidden className="corners pointer-events-none absolute inset-3 rounded-lg opacity-70" />
+            <figcaption className="absolute inset-x-5 bottom-4 flex items-end justify-between font-mono text-[0.68rem] uppercase tracking-[0.2em] text-ink/80">
+                <span className="flex items-center gap-2">
+                    <span aria-hidden className="text-signal-soft">✦</span>
+                    {mission.title}
+                </span>
+                <span>
+                    <span className="text-ink">{pad(index + 1)}</span>
+                    <span className="text-ink/45"> / {pad(missions.length)}</span>
+                </span>
+            </figcaption>
+        </figure>
     );
-};
+}
 
+function Mission({ mission, index }) {
+    const flipped = index % 2 === 1;
+    const [lead, rest] = splitLead(mission.description);
+    return (
+        <li id={slug(mission.id)} className="scroll-mt-28 border-t border-line py-16 first:border-t-0 first:pt-0 last:pb-0 md:py-24">
+            <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-16">
+                <Reveal className={`lg:col-span-6 ${flipped ? 'lg:order-2' : ''}`}>
+                    <MissionImage mission={mission} index={index} />
+                </Reveal>
+                <div className="lg:col-span-6">
+                    <Reveal>
+                        <p className="eyebrow flex items-center gap-3">
+                            <span className="text-signal-soft">{pad(index + 1)}</span>
+                            <span aria-hidden className="h-px w-8 bg-line-strong" />
+                            <span>{mission.id}</span>
+                        </p>
+                    </Reveal>
+                    <Reveal delay={0.08}>
+                        <h3 className="display mt-5 text-3xl text-ink md:text-5xl">{mission.subtitle}</h3>
+                    </Reveal>
+                    <Reveal delay={0.14}>
+                        <p className="mt-7 text-lg leading-relaxed text-ink/90">{lead}</p>
+                        {rest && <p className="mt-4 leading-relaxed text-mute">{rest}</p>}
+                    </Reveal>
+                </div>
+            </div>
+        </li>
+    );
+}
+
+/** IRC's four missions, as the team approached each one. */
 export function IRCApproachSection() {
     return (
-        <section className="relative w-full pt-16 pb-0 px-4 md:px-8 bg-black overflow-hidden">
-            <div className="max-w-[1400px] mx-auto relative z-10">
-
-                {/* Section Header */}
-                <div className="mb-24 text-center">
-                    <h2 className="text-5xl md:text-7xl font-bold text-white tracking-tighter mb-6">
-                        OUR APPROACH<br />TO MISSIONS
-                    </h2>
-                    <div className="h-1 w-32 bg-purple-600 rounded-full mx-auto"></div>
+        <section id="approach" className="relative scroll-mt-20 border-t border-line bg-void py-24 md:py-32">
+            <div className="mx-auto max-w-7xl px-6 md:px-10">
+                <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
+                    <SectionHeading
+                        index="02"
+                        eyebrow="Missions"
+                        title={
+                            <>
+                                Our approach
+                                <br />
+                                to missions
+                            </>
+                        }
+                    />
+                    <Reveal delay={0.12}>
+                        <nav aria-label="Missions" className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-4 lg:w-[30rem]">
+                            {missions.map((mission, index) => (
+                                <a
+                                    key={mission.id}
+                                    href={`#${slug(mission.id)}`}
+                                    className="group flex flex-col gap-2 bg-void px-4 py-4 transition-colors duration-300 hover:bg-panel-2"
+                                >
+                                    <span className="font-mono text-[0.68rem] tracking-[0.2em] text-dim transition-colors group-hover:text-mars-soft">{pad(index + 1)}</span>
+                                    <span className="text-sm font-medium text-ink">{mission.id}</span>
+                                </a>
+                            ))}
+                        </nav>
+                    </Reveal>
                 </div>
 
-                {/* Missions Loop */}
-                {missions.map((mission, index) => (
-                    <AnimatedBlock
-                        key={mission.id}
-                        mission={mission}
-                        index={index}
-                        isAlternate={index % 2 !== 0}
-                        isLast={index === missions.length - 1}
-                    />
-                ))}
-
+                <ol className="mt-20 md:mt-28">
+                    {missions.map((mission, index) => (
+                        <Mission key={mission.id} mission={mission} index={index} />
+                    ))}
+                </ol>
             </div>
         </section>
     );
