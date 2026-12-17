@@ -5,6 +5,7 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { Navbar } from '@/components/ui/navbar';
 import { Footer } from '@/components/ui/footer-section';
 import { PageHero } from '@/components/site/PageHero';
+import { SponsorRing } from '@/components/heroes';
 import { SectionHeading } from '@/components/site/SectionHeading';
 import { Panel } from '@/components/site/Panel';
 import { Reveal } from '@/components/site/Reveal';
@@ -97,6 +98,14 @@ const TOTAL = TIERS.reduce((sum, tier) => sum + SPONSORS[tier].length, 0);
 
 const pad = (n) => String(n).padStart(2, '0');
 
+/** Every partner's logo, tier by tier, for the ring in the hero. */
+const RING_LOGOS = TIERS.flatMap((tier) =>
+    SPONSORS[tier].map((sponsor) => ({
+        src: `/${sponsor.logo.replace(/^\//, '')}`,
+        inverted: INVERTED_LOGOS.has(sponsor.logo),
+    })),
+);
+
 function SponsorTile({ sponsor, tileClass }) {
     const name = sponsor.name.trim();
     const Tag = sponsor.href ? 'a' : 'div';
@@ -147,9 +156,7 @@ export default function SponsorsPage() {
                     </>
                 }
                 intro="The companies and institutions that support Team Automatons, tier by tier."
-                scene="orb"
-                colors={{ background: '#05060a', primary: '#8b5cf6', secondary: '#c4b5fd' }}
-                focus={[0.76, 0.5]}
+                backdrop={<SponsorRing logos={RING_LOGOS} />}
             >
                 <div className="mt-10">
                     <nav aria-label="Sponsor tiers" className="flex flex-wrap gap-2">

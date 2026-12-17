@@ -8,3 +8,4 @@ import dynamic from 'next/dynamic';
  */
 export const MeihuaForest = dynamic(() => import('./MeihuaForest'), { ssr: false });
 export const JoinParticles = dynamic(() => import('./JoinParticles'), { ssr: false });
+export const SponsorRing = dynamic(() => import('./SponsorRing'), { ssr: false });
