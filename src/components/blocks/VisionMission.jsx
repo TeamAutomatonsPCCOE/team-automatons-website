@@ -1,142 +1,64 @@
-"use client";
+'use client';
 
-import React, { useRef, useState, useEffect } from "react";
-import { Telescope, Target } from "lucide-react";
+import { Telescope, Target } from 'lucide-react';
+import { ShaderBackdrop } from '@/components/scene/ShaderBackdrop';
+import { SectionHeading } from '@/components/site/SectionHeading';
+import { Panel } from '@/components/site/Panel';
+import { Reveal } from '@/components/site/Reveal';
+
+const statements = [
+    {
+        title: 'Vision',
+        icon: Telescope,
+        text: 'To become a team that builds robots with capabilities of solving problems of our society and thus creating a better tomorrow.',
+    },
+    {
+        title: 'Mission',
+        icon: Target,
+        text: 'To make India a Global representative in the field of robotics by working relentlessly as a team and taking every effort that counts in making this aim come true.',
+    },
+];
 
 /**
- * VisionMission Component
- * Displays Vision and Mission statements in styled cards with hover spotlight effect.
+ * Vision and Mission, over a slowly turning globe: the mission is to put
+ * India on the world's robotics map.
  */
 export const VisionMission = () => {
-    const [isVisible, setIsVisible] = useState(false);
-    const sectionRef = useRef(null);
-
-    useEffect(() => {
-        const observer = new IntersectionObserver(
-            ([entry]) => {
-                if (entry.isIntersecting) {
-                    setIsVisible(true);
-                    observer.disconnect();
-                }
-            },
-            { threshold: 0.2 }
-        );
-
-        if (sectionRef.current) {
-            observer.observe(sectionRef.current);
-        }
-
-        return () => observer.disconnect();
-    }, []);
-
     return (
-        <section
-            ref={sectionRef}
-            className="py-20 px-6 bg-gray-950 relative overflow-hidden"
-        >
-            {/* Purple Background Theme Effects - Matching WhatWeDo */}
-            <div className="absolute inset-0 bg-gradient-to-b from-gray-950 via-purple-950/20 to-gray-950 pointer-events-none" />
-            <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-purple-600/20 rounded-full blur-[120px] pointer-events-none mix-blend-screen" />
-            <div className="absolute top-0 left-0 w-[500px] h-[500px] bg-blue-600/10 rounded-full blur-[120px] pointer-events-none mix-blend-screen" />
+        <section className="relative isolate overflow-hidden border-t border-line bg-void py-24 md:py-36">
+            <ShaderBackdrop
+                scene="globe"
+                colors={{ background: '#05060a', primary: '#8b5cf6', secondary: '#c4b5fd' }}
+                focus={[0.78, 0.5]}
+                className="absolute inset-0 -z-10 opacity-80"
+            />
+            <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-void via-void/80 to-transparent" />
+            <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-40 bg-gradient-to-b from-void to-transparent" />
+            <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-void to-transparent" />
 
-            <div className={`container mx-auto max-w-5xl space-y-8 relative z-10 transition-all duration-1000 ${isVisible ? 'animate-slide-up opacity-100' : 'opacity-0 translate-y-10'}`}>
-                <VisionMissionCard
-                    title="Vision"
-                    icon={<Telescope className="w-12 h-12 text-yellow-500" />}
-                    text="To become a team that builds robots with capabilities of solving problems of our society and thus creating a better tomorrow."
-                    borderColor="border-blue-500/30"
-                    glowColor="rgba(59, 130, 246, 0.2)"
-                    iconPosition="left"
-                />
-
-                <VisionMissionCard
-                    title="Mission"
-                    icon={<Target className="w-12 h-12 text-red-500" />}
-                    text="To make India a Global representative in the field of robotics by working relentlessly as a team and taking every effort that counts in making this aim come true."
-                    borderColor="border-red-500/30"
-                    glowColor="rgba(239, 68, 68, 0.2)"
-                    iconPosition="right"
-                />
+            <div className="mx-auto max-w-7xl px-6 md:px-10">
+                <SectionHeading index="02" eyebrow="Why we build" title="Vision & Mission" />
+                <div className="mt-14 grid max-w-3xl gap-5 md:mt-20">
+                    {statements.map(({ title, icon: Icon, text }, i) => (
+                        <Reveal key={title} delay={i * 0.1}>
+                            <Panel className="bg-panel/70 p-8 backdrop-blur-md md:p-12">
+                                <div className="flex items-center justify-between">
+                                    <p className="eyebrow flex items-center gap-3">
+                                        <span className="text-signal-soft">{String(i + 1).padStart(2, '0')}</span>
+                                        <span aria-hidden className="h-px w-6 bg-line-strong" />
+                                        <span>{title}</span>
+                                    </p>
+                                    <Icon className="size-5 text-signal-soft" strokeWidth={1.5} />
+                                </div>
+                                <h3 className="sr-only">{title}</h3>
+                                <p className="mt-8 text-2xl font-medium leading-snug tracking-tight text-ink md:text-[2rem] md:leading-[1.25]">
+                                    {text}
+                                </p>
+                            </Panel>
+                        </Reveal>
+                    ))}
+                </div>
             </div>
         </section>
-    );
-};
-
-const VisionMissionCard = ({ title, icon, text, borderColor, glowColor, iconPosition }) => {
-    const divRef = useRef(null);
-    const [position, setPosition] = useState({ x: 0, y: 0 });
-    const [opacity, setOpacity] = useState(0);
-
-    const handleMouseMove = (e) => {
-        if (!divRef.current) return;
-
-        const div = divRef.current;
-        const rect = div.getBoundingClientRect();
-
-        setPosition({ x: e.clientX - rect.left, y: e.clientY - rect.top });
-    };
-
-    const handleFocus = () => {
-        setOpacity(1);
-    };
-
-    const handleBlur = () => {
-        setOpacity(0);
-    };
-
-    const handleMouseEnter = () => {
-        setOpacity(1);
-    };
-
-    const handleMouseLeave = () => {
-        setOpacity(0);
-    };
-
-    return (
-        <div
-            ref={divRef}
-            onMouseMove={handleMouseMove}
-            onFocus={handleFocus}
-            onBlur={handleBlur}
-            onMouseEnter={handleMouseEnter}
-            onMouseLeave={handleMouseLeave}
-            className={`relative w-full overflow-hidden rounded-xl border ${borderColor} bg-gray-900/40 p-10 md:p-14 transition-colors duration-300`}
-        >
-            <div
-                className="pointer-events-none absolute -inset-px opacity-0 transition duration-300"
-                style={{
-                    opacity,
-                    background: `radial-gradient(600px circle at ${position.x}px ${position.y}px, ${glowColor}, transparent 40%)`,
-                }}
-            />
-
-            {/* Content */}
-            <div className="relative z-10 flex flex-col md:flex-row items-center gap-8 md:gap-12 text-center md:text-left">
-
-                {/* Icon (Left) */}
-                {iconPosition === 'left' && (
-                    <div className="flex-shrink-0 p-4 bg-white/5 rounded-full backdrop-blur-sm border border-white/10">
-                        {icon}
-                    </div>
-                )}
-
-                <div className="flex-grow text-center">
-                    <h3 className={`text-3xl font-bold mb-4 ${title === 'Vision' ? 'text-blue-400' : 'text-blue-500'}`}>
-                        {title}
-                    </h3>
-                    <div className={`w-full max-w-[200px] mx-auto h-px bg-gradient-to-r from-transparent ${title === 'Vision' ? 'via-blue-500/50' : 'via-blue-500/50'} to-transparent mb-6`} />
-                    <p className="text-gray-300 text-lg md:text-xl leading-relaxed font-light">
-                        {text}
-                    </p>
-                </div>
-
-                {/* Icon (Right) */}
-                {iconPosition === 'right' && (
-                    <div className="flex-shrink-0 p-4 bg-white/5 rounded-full backdrop-blur-sm border border-white/10">
-                        {icon}
-                    </div>
-                )}
-            </div>
-        </div>
     );
 };

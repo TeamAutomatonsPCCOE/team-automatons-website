@@ -1,8 +1,7 @@
-import { Navbar } from '@/components/ui/navbar'
 import { RoverHero } from '@/components/rover/RoverHero'
 import { WhatWeDo } from '@/components/blocks/WhatWeDo'
 import { VisionMission } from '@/components/blocks/VisionMission'
-import LogoLoop from '@/components/ui/LogoLoop'
+import { SponsorStrip } from '@/components/blocks/SponsorStrip'
 import { Footer } from '@/components/ui/footer-section';
 import { OpenSourceSection } from '@/components/blocks/OpenSourceSection';
 import { getCloudinaryUrl } from '@/lib/cloudinary';
@@ -35,29 +34,11 @@ const partnerLogos = [
 
 export default function Home() {
   return (
-    <main className="bg-black min-h-screen">
+    <main className="min-h-screen bg-void text-ink">
       <RoverHero />
       <WhatWeDo />
       <VisionMission />
-
-      {/* Partner Logo Loop Section */}
-      <section className="py-20 bg-gray-950 border-t border-purple-900/20">
-        <div className="container mx-auto px-6 mb-12 text-center">
-          <h2 className="text-3xl font-bold text-white mb-2">Our Sponsors</h2>
-          <div className="w-20 h-1 bg-purple-600 mx-auto rounded-full"></div>
-        </div>
-        <LogoLoop
-          logos={partnerLogos}
-          speed={60} // Adjusted speed
-          direction="left"
-          logoHeight={60} // Slightly bigger
-          gap={80} // More spacing
-          pauseOnHover={true}
-          scaleOnHover={true} // Pop on hover
-          fadeOut={true}
-          fadeOutColor="#030712" // Match bg-gray-950 (hex approximation)
-        />
-      </section>
+      <SponsorStrip logos={partnerLogos} />
       <OpenSourceSection />
       <Footer />
     </main>

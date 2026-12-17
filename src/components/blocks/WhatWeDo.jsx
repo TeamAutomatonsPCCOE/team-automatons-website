@@ -1,6 +1,11 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import { ArrowUpRight } from 'lucide-react';
+import { SectionHeading } from '@/components/site/SectionHeading';
+import { Reveal } from '@/components/site/Reveal';
 
 const images = [
     '/gallery/img1.jpg',
@@ -10,113 +15,160 @@ const images = [
     '/gallery/img5.jpg',
 ];
 
-export function WhatWeDo() {
-    const [currentIndex, setCurrentIndex] = useState(0);
-    const [isVisible, setIsVisible] = useState(false);
-    const sectionRef = React.useRef(null);
-    const carouselRef = React.useRef(null);
+const statement =
+    'We are Team Automatons, the robotics research and development team of Pimpri Chinchwad College of Engineering, Pune, India. Our team is run by undergraduate students coming from different disciplines of Engineering. Our team participates in International Robotics Competition ABU ROBOCON and International Rover Challenge (IRC) annually, apart from this we conduct various workshops for students to help them explore the field of robotics.';
+
+/** The three things the statement names, as ways into the rest of the site. */
+const tracks = [
+    { index: '01', label: 'ABU Robocon', meta: 'International Robotics Competition', href: '/robocon' },
+    { index: '02', label: 'International Rover Challenge', meta: 'IRC', href: '/irc' },
+    { index: '03', label: 'Workshops', meta: 'For students exploring robotics', href: '/activities/workshops' },
+];
+
+const SLIDE_MS = 4200;
+
+/** One word of the statement, lit as the reader scrolls past it. */
+function Word({ children, progress, range }) {
+    const opacity = useTransform(progress, range, [0.16, 1]);
+    return (
+        <motion.span style={{ opacity }} className="inline">
+            {children}{' '}
+        </motion.span>
+    );
+}
+
+function Statement() {
+    const ref = useRef(null);
+    const reduced = useReducedMotion();
+    const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.85', 'end 0.4'] });
+    const words = statement.split(' ');
+
+    if (reduced) {
+        return <p className="text-2xl font-medium leading-[1.35] tracking-tight text-ink md:text-[2.1rem]">{statement}</p>;
+    }
+    return (
+        <p ref={ref} className="text-2xl font-medium leading-[1.35] tracking-tight text-ink md:text-[2.1rem]">
+            {words.map((word, i) => (
+                <Word key={i} progress={scrollYProgress} range={[i / words.length, (i + 1) / words.length]}>
+                    {word}
+                </Word>
+            ))}
+        </p>
+    );
+}
+
+/** The team through the years: a slow crossfade with a counter and a progress hairline. */
+function Reel() {
+    const [index, setIndex] = useState(0);
+    const [running, setRunning] = useState(false);
+    const frame = useRef(null);
+    const reduced = useReducedMotion();
 
     useEffect(() => {
-        const observer = new IntersectionObserver(
-            ([entry]) => {
-                if (entry.isIntersecting) {
-                    setIsVisible(true);
-                    observer.disconnect(); // Trigger only once
-                }
-            },
-            { threshold: 0.2 }
-        );
-
-        if (sectionRef.current) {
-            observer.observe(sectionRef.current);
-        }
-
+        const node = frame.current;
+        if (!node) return undefined;
+        const observer = new IntersectionObserver(([entry]) => setRunning(entry.isIntersecting), { threshold: 0.25 });
+        observer.observe(node);
         return () => observer.disconnect();
     }, []);
 
     useEffect(() => {
-        const interval = setInterval(() => {
-            setCurrentIndex((prevIndex) => (prevIndex + 1) % images.length);
-        }, 2000); // Change image every 2 seconds
-
-        return () => clearInterval(interval);
-    }, []);
-
-    useEffect(() => {
-        const handleMouseMove = (e) => {
-            if (!carouselRef.current) return;
-            const rect = carouselRef.current.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            carouselRef.current.style.setProperty('--mouse-x', `${x}px`);
-            carouselRef.current.style.setProperty('--mouse-y', `${y}px`);
-        };
-
-        window.addEventListener('mousemove', handleMouseMove);
-        return () => window.removeEventListener('mousemove', handleMouseMove);
-    }, []);
+        if (!running) return undefined;
+        const timer = setTimeout(() => setIndex((i) => (i + 1) % images.length), SLIDE_MS);
+        return () => clearTimeout(timer);
+    }, [running, index]);
 
     return (
-        <section
-            ref={sectionRef}
-            className="relative w-full py-20 px-8 bg-gray-950 overflow-hidden"
-        >
-
-            {/* Purple Background Theme Effects */}
-            <div className="absolute inset-0 bg-gradient-to-b from-gray-950 via-purple-950/20 to-gray-950 pointer-events-none" />
-            <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-purple-600/20 rounded-full blur-[120px] pointer-events-none mix-blend-screen" />
-
-            <div className={`container relative z-10 mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center transition-all duration-1000 ${isVisible ? 'animate-slide-up opacity-100' : 'opacity-0 translate-y-10'}`}>
-
-                {/* Left Side: Auto-Scrolling Carousel with Interactive Border */}
-                <div
-                    className="relative p-[2px] rounded-3xl overflow-hidden aspect-video w-full"
-                >
-                    {/* Glowing Border Background */}
-                    <div
-                        className="absolute inset-0 rounded-3xl opacity-0 hover:opacity-100 transition-opacity duration-300 pointer-events-none"
-                        style={{
-                            background: `radial-gradient(800px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(147, 51, 234, 0.4), transparent 40%)`
-                        }}
+        <div>
+            <div
+                ref={frame}
+                className="relative aspect-video overflow-hidden rounded-2xl border border-line bg-panel"
+            >
+                <AnimatePresence initial={false}>
+                    <motion.img
+                        key={images[index]}
+                        src={images[index]}
+                        alt={`Team Automatons, photo ${index + 1} of ${images.length}`}
+                        className="absolute inset-0 h-full w-full object-cover"
+                        initial={{ opacity: 0, scale: reduced ? 1 : 1.06 }}
+                        animate={{ opacity: 1, scale: reduced ? 1 : 1.0 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ opacity: { duration: 1.1, ease: 'easeOut' }, scale: { duration: SLIDE_MS / 1000 + 1.2, ease: 'linear' } }}
                     />
+                </AnimatePresence>
+                <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-void/70 via-transparent to-transparent" />
+                <span aria-hidden className="corners pointer-events-none absolute inset-3 rounded-xl opacity-70" />
+                <div className="absolute inset-x-5 bottom-4 flex items-end justify-between font-mono text-[0.68rem] uppercase tracking-[0.2em] text-ink/80">
+                    <span>Team Automatons · PCCOE</span>
+                    <span>
+                        <span className="text-ink">{String(index + 1).padStart(2, '0')}</span>
+                        <span className="text-ink/45"> / {String(images.length).padStart(2, '0')}</span>
+                    </span>
+                </div>
+            </div>
+            <div className="mt-4 grid grid-cols-5 gap-2" role="tablist" aria-label="Choose a photo">
+                {images.map((src, i) => (
+                    <button
+                        key={src}
+                        type="button"
+                        role="tab"
+                        aria-selected={i === index}
+                        aria-label={`Show photo ${i + 1}`}
+                        onClick={() => setIndex(i)}
+                        className="group relative h-6 cursor-pointer"
+                    >
+                        <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-line-strong" />
+                        {i === index && (
+                            <motion.span
+                                key={`bar-${index}-${running}`}
+                                className="absolute left-0 top-1/2 h-px -translate-y-1/2 bg-signal-soft"
+                                initial={{ width: reduced || !running ? '100%' : '0%' }}
+                                animate={{ width: '100%' }}
+                                transition={{ duration: reduced || !running ? 0 : SLIDE_MS / 1000, ease: 'linear' }}
+                            />
+                        )}
+                        {i < index && <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-ink/40" />}
+                    </button>
+                ))}
+            </div>
+        </div>
+    );
+}
 
-                    {/* Border Layer */}
-                    <div
-                        ref={carouselRef}
-                        className="absolute inset-0 rounded-3xl z-0"
-                        style={{
-                            background: `radial-gradient(600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(168, 85, 247, 1), transparent 40%)`
-                        }}
-                    />
+export function WhatWeDo() {
+    return (
+        <section id="about" className="relative border-t border-line bg-void py-24 md:py-36">
+            <div className="mx-auto max-w-7xl px-6 md:px-10">
+                <SectionHeading index="01" eyebrow="About the team" title="What We Do" />
 
-                    {/* Content Container (hiding the background behind it so only border shows) */}
-                    <div className="relative z-10 w-full h-full rounded-[22px] overflow-hidden shadow-2xl bg-gray-900 flex justify-center items-center m-[1px]">
-                        {images.map((src, index) => (
-                            <div
-                                key={index}
-                                className={`absolute inset-0 transition-opacity duration-1000 ease-in-out flex justify-center items-center ${index === currentIndex ? 'opacity-100' : 'opacity-0'
-                                    }`}
-                            >
-                                <img
-                                    src={src}
-                                    alt={`Slide ${index + 1}`}
-                                    className="max-w-full max-h-full object-contain p-2"
-                                />
-                            </div>
-                        ))}
+                <div className="mt-14 grid gap-14 lg:mt-20 lg:grid-cols-12 lg:gap-16">
+                    <div className="lg:col-span-7">
+                        <Statement />
+                    </div>
+                    <div className="lg:col-span-5">
+                        <Reveal>
+                            <Reel />
+                        </Reveal>
                     </div>
                 </div>
 
-                {/* Right Side: Text Box */}
-                <div className="relative bg-gray-900/40 backdrop-blur-md p-10 lg:p-16 rounded-3xl border border-white/10 shadow-xl">
-                    <h2 className="text-4xl lg:text-5xl font-bold text-white mb-6">
-                        What We Do
-                    </h2>
-                    <p className="text-lg lg:text-xl text-gray-300 leading-relaxed">
-                        We are Team Automatons, the robotics research and development team of Pimpri Chinchwad College of Engineering, Pune, India. Our team is run by undergraduate students coming from different disciplines of Engineering. Our team participates in International Robotics Competition ABU ROBOCON and International Rover Challenge (IRC) annually, apart from this we conduct various workshops for students to help them explore the field of robotics.
-                    </p>
-                </div>
-
+                <ul className="mt-20 grid border-t border-line md:grid-cols-3">
+                    {tracks.map((track, i) => (
+                        <Reveal as="li" key={track.href} delay={i * 0.08} className="border-b border-line md:border-b-0 md:border-r md:last:border-r-0">
+                            <Link
+                                href={track.href}
+                                className="group flex h-full items-start justify-between gap-6 py-8 transition-colors md:px-8 md:first:pl-0"
+                            >
+                                <span>
+                                    <span className="font-mono text-xs text-signal-soft">{track.index}</span>
+                                    <span className="mt-4 block text-xl font-medium tracking-tight text-ink">{track.label}</span>
+                                    <span className="mt-1 block text-sm text-mute">{track.meta}</span>
+                                </span>
+                                <ArrowUpRight className="mt-8 size-5 shrink-0 text-dim transition duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-signal-soft" />
+                            </Link>
+                        </Reveal>
+                    ))}
+                </ul>
             </div>
         </section>
     );
