@@ -7,6 +7,7 @@ import { ArrowDown, ArrowUpRight, Play } from 'lucide-react';
 import { Navbar } from '@/components/ui/navbar';
 import { Footer } from '@/components/ui/footer-section';
 import { PageHero } from '@/components/site/PageHero';
+import { MeihuaForest } from '@/components/heroes';
 import { SectionHeading } from '@/components/site/SectionHeading';
 import { Panel } from '@/components/site/Panel';
 import { Reveal } from '@/components/site/Reveal';
@@ -137,9 +138,7 @@ export default function RoboconPage() {
                     </>
                 }
                 intro="The Ultimate Playground for Engineering Excellence"
-                scene="field"
-                colors={{ background: '#05060a', primary: '#8b5cf6', secondary: '#c4b5fd' }}
-                focus={[0.74, 0.55]}
+                backdrop={<MeihuaForest />}
             >
                 <div className="mt-10 flex flex-wrap gap-3">
                     <a href="#road" className="btn btn-primary">
