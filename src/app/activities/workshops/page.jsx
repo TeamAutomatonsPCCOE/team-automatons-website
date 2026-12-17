@@ -1,37 +1,54 @@
 'use client';
 
-import React from 'react';
 import { Navbar } from '@/components/ui/navbar';
 import { Footer } from '@/components/ui/footer-section';
-import { ExhibitionSection } from '@/components/blocks/ExhibitionSection';
-import { WorkshopSection } from '@/components/blocks/WorkshopSection';
+import { PageHero } from '@/components/site/PageHero';
+import { ExhibitionSection, exhibitions } from '@/components/blocks/ExhibitionSection';
+import { WorkshopSection, workshops } from '@/components/blocks/WorkshopSection';
+
+const pad = (n) => String(n).padStart(2, '0');
 
 export default function WorkshopPage() {
     return (
-        <div className="min-h-screen bg-black text-white selection:bg-purple-500/30 overflow-x-hidden relative">
-
-            {/* Crazy Gradient Background */}
-            <div className="fixed inset-0 z-0 pointer-events-none">
-                {/* Large animated blobs - Moving Background */}
-                <div className="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] bg-purple-600/40 rounded-full filter blur-[100px] animate-blob" />
-                <div className="absolute top-[20%] right-[-10%] w-[40vw] h-[40vw] bg-purple-800/50 rounded-full filter blur-[100px] animate-blob animation-delay-2000" />
-                <div className="absolute bottom-[-10%] left-[20%] w-[60vw] h-[60vw] bg-fuchsia-900/40 rounded-full filter blur-[120px] animate-blob animation-delay-4000" />
-
-                {/* Mesh Gradient Overlay */}
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(17,24,39,0)_0%,rgba(0,0,0,0.8)_100%)]" />
-            </div>
-
+        <main className="min-h-screen overflow-x-clip bg-void text-ink">
             <Navbar />
 
-            <div className="pt-20 pb-20 relative z-10">
-                {/* Intro / Header Area Removed */}
+            <PageHero
+                eyebrow="Activities"
+                title={
+                    <>
+                        Workshops &amp; <span className="text-signal-soft">Exhibitions</span>
+                    </>
+                }
+                intro="The exhibitions and expos the team has taken part in, and the hands-on workshops on robotics, embedded systems, automation and manufacturing."
+                scene="ridges"
+                colors={{ background: '#05060a', primary: '#8b5cf6', secondary: '#c4b5fd' }}
+                focus={[0.74, 0.5]}
+            >
+                <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
+                    <div className="flex flex-wrap gap-3">
+                        <a href="#exhibitions" className="btn btn-primary">
+                            Exhibitions
+                            <span aria-hidden>↓</span>
+                        </a>
+                        <a href="#workshops" className="btn btn-ghost">
+                            Workshops
+                            <span aria-hidden>↓</span>
+                        </a>
+                    </div>
+                    <p className="font-mono text-[0.75rem] uppercase tracking-[0.18em] text-mute">
+                        <span className="text-ink">{pad(exhibitions.length)}</span> exhibitions
+                        <span aria-hidden className="mx-3 text-dim">/</span>
+                        <span className="text-ink">{pad(workshops.length)}</span> workshops
+                    </p>
+                </div>
+            </PageHero>
 
-                <ExhibitionSection />
+            <ExhibitionSection index="01" />
 
-                <WorkshopSection />
-            </div>
+            <WorkshopSection index="02" />
 
             <Footer />
-        </div>
+        </main>
     );
 }

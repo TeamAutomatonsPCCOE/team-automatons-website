@@ -1,8 +1,10 @@
 'use client';
 
-import React, { useRef, useEffect, useState } from 'react';
+import { useState } from 'react';
+import { SectionHeading } from '@/components/site/SectionHeading';
+import { Reveal } from '@/components/site/Reveal';
 
-const workshops = [
+export const workshops = [
     {
         id: "Workshop - 01",
         title: "Robotics Workshop",
@@ -33,7 +35,7 @@ const workshops = [
     },
     {
         id: "Workshop - 05",
-        title: "MQuadruped Introduction Workshop",
+        title: "Quadruped Introduction Workshop",
         subtitle: "Quadruped Introduction Workshop",
         description: "The Quadruped Introduction Workshop provided an engaging overview of legged robotic systems and their real-world applications. Participants learned about quadruped robot mechanics, control concepts, and basic locomotion principles through interactive sessions. The workshop sparked interest in advanced robotics while building a strong foundation in modern robotic mobility systems.",
         image: "/events/image copy 18.png"
@@ -68,78 +70,68 @@ const workshops = [
     }
 ];
 
-const WorkshopBlock = ({ item, index, isAlternate }) => {
-    const [isVisible, setIsVisible] = useState(false);
-    const ref = useRef(null);
+const pad = (n) => String(n).padStart(2, '0');
 
-    useEffect(() => {
-        const observer = new IntersectionObserver(([entry]) => {
-            if (entry.isIntersecting) {
-                setIsVisible(true);
-                observer.disconnect();
-            }
-        }, { threshold: 0.2 });
-        if (ref.current) observer.observe(ref.current);
-        return () => observer.disconnect();
-    }, []);
+/** A workshop: its photo (or a blueprint plate when there is none), number, heading and write-up. */
+function WorkshopCard({ item, index }) {
+    const [failed, setFailed] = useState(false);
+    const src = item.image?.trim();
+    const label = item.subtitle || item.title;
 
     return (
-        <div
-            ref={ref}
-            className={`flex flex-col lg:flex-row ${isAlternate ? 'lg:flex-row-reverse' : ''} gap-12 lg:gap-24 items-center mb-32 transition-all duration-1000 ease-out transform ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-20'}`}
-        >
-            {/* Image Side */}
-            <div className="w-full lg:w-1/2">
-                <div className="relative p-[4px] rounded-[40px] overflow-hidden group w-full aspect-video">
-                    {/* Spinning Gradient Border */}
-                    <div className="absolute inset-[-150%] animate-[spin_4s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#000000_0%,#7e22ce_50%,#000000_100%)] opacity-100" />
-
-                    {/* Inner Content */}
-                    <div className="relative w-full h-full bg-black rounded-[36px] overflow-hidden">
-                        <img
-                            src={item.image}
-                            alt={item.title}
-                            className="w-full h-full object-cover opacity-90 hover:opacity-100 transition-opacity duration-500"
-                        />
+        <article className="group flex h-full flex-col">
+            <div className="relative aspect-[16/10] overflow-hidden rounded-xl border border-line bg-panel">
+                {src && !failed ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                        src={src}
+                        alt={label}
+                        loading="lazy"
+                        decoding="async"
+                        onError={() => setFailed(true)}
+                        className="h-full w-full object-cover transition-transform duration-1000 ease-out-expo group-hover:scale-[1.04]"
+                    />
+                ) : (
+                    <div className="grid-lines flex h-full w-full items-center justify-center">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src="/logo.png" alt="" width={96} height={96} className="h-14 w-auto opacity-20 brightness-0 invert" />
                     </div>
-                </div>
+                )}
+                <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-void/50 to-transparent" />
+                <span aria-hidden className="corners pointer-events-none absolute inset-3 rounded-lg opacity-60" />
+                <span aria-hidden className="absolute left-4 top-4 rounded-full bg-void/60 px-2 py-0.5 font-mono text-[0.625rem] tracking-[0.18em] text-mute backdrop-blur-sm">
+                    {pad(index + 1)}
+                </span>
             </div>
 
-            {/* Text Side */}
-            <div className="w-full lg:w-1/2 relative">
-                <div className="flex flex-col space-y-6">
-                    <div>
-                        <div className="flex items-center gap-3 mb-3">
-                            <div className="h-[1px] w-8 bg-purple-500"></div>
-                            <h2 className="text-purple-400 font-bold tracking-[0.2em] text-sm uppercase">{item.id}</h2>
-                        </div>
-                        <h3 className="text-4xl md:text-5xl font-bold text-white leading-tight">
-                            {item.subtitle}
-                        </h3>
-                    </div>
-                    <div className="text-lg text-gray-400 leading-relaxed font-light">
-                        <p>{item.description}</p>
-                    </div>
-                </div>
+            <div className="mt-6 flex flex-1 flex-col">
+                <p className="eyebrow flex items-center gap-3">
+                    <span aria-hidden className="h-px w-6 bg-signal-soft/60" />
+                    <span className="text-signal-soft">{item.id}</span>
+                </p>
+                <h3 className="mt-4 text-xl font-semibold leading-snug tracking-[-0.02em] text-balance text-ink md:text-2xl">{item.subtitle}</h3>
+                <p className="mt-4 text-[0.95rem] leading-relaxed text-mute">{item.description}</p>
             </div>
-        </div>
+        </article>
     );
-};
+}
 
-export function WorkshopSection() {
+export function WorkshopSection({ index = '02' }) {
     return (
-        <section className="relative w-full pt-12 pb-24 px-4 md:px-8 z-10">
-            <div className="max-w-[1400px] mx-auto">
-                <div className="mb-24 text-center">
-                    <h2 className="text-3xl md:text-5xl font-bold text-white tracking-tighter mb-6 relative inline-block">
-                        WORKSHOPS
-                        {/* Underline */}
-                        <div className="absolute -bottom-4 left-0 w-full h-2 bg-purple-600 rounded-full"></div>
-                    </h2>
+        <section id="workshops" className="scroll-mt-20 border-t border-line py-24 md:py-32">
+            <div className="mx-auto max-w-7xl px-6 md:px-10">
+                <SectionHeading
+                    index={index}
+                    eyebrow={`${pad(workshops.length)} sessions`}
+                    title="Workshops"
+                />
+                <div className="mt-14 grid gap-x-6 gap-y-16 md:mt-20 md:grid-cols-2 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-20">
+                    {workshops.map((item, idx) => (
+                        <Reveal key={item.id} delay={(idx % 3) * 0.08} y={24}>
+                            <WorkshopCard item={item} index={idx} />
+                        </Reveal>
+                    ))}
                 </div>
-                {workshops.map((item, index) => (
-                    <WorkshopBlock key={index} item={item} index={index} isAlternate={index % 2 !== 0} />
-                ))}
             </div>
         </section>
     );

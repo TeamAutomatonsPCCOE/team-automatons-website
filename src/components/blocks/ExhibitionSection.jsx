@@ -1,8 +1,11 @@
 'use client';
 
-import React, { useRef, useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useInView, useReducedMotion } from 'motion/react';
+import { SectionHeading } from '@/components/site/SectionHeading';
+import { Reveal } from '@/components/site/Reveal';
 
-const exhibitions = [
+export const exhibitions = [
     {
         id: "Exhibition - 01",
         title: "Empowering Innovation at MSME Vendor Development Expo",
@@ -41,91 +44,140 @@ const exhibitions = [
 
 ];
 
-const SlideshowBlock = ({ item, index, isAlternate }) => {
-    const [isVisible, setIsVisible] = useState(false);
-    const [currentImage, setCurrentImage] = useState(0);
+const pad = (n) => String(n).padStart(2, '0');
+
+/**
+ * A cross-fading set of photos. Each photo is shown whole (portrait and
+ * landscape shots are mixed) over a blurred copy of itself. It advances on
+ * its own only while on screen, pauses under the pointer or keyboard focus,
+ * and stays put for reduced motion; the bars below pick a photo directly.
+ */
+function Slideshow({ images, label }) {
     const ref = useRef(null);
+    const inView = useInView(ref, { amount: 0.35 });
+    const reduced = useReducedMotion();
+    const [current, setCurrent] = useState(0);
+    const [paused, setPaused] = useState(false);
+    const count = images.length;
 
-    // Intersection Observer for Slide-up animation
     useEffect(() => {
-        const observer = new IntersectionObserver(([entry]) => {
-            if (entry.isIntersecting) {
-                setIsVisible(true);
-                observer.disconnect();
-            }
-        }, { threshold: 0.2 });
-        if (ref.current) observer.observe(ref.current);
-        return () => observer.disconnect();
-    }, []);
-
-    // Slideshow Timer
-    useEffect(() => {
+        if (!inView || paused || reduced || count < 2) return;
         const timer = setInterval(() => {
-            setCurrentImage((prev) => (prev + 1) % item.images.length);
-        }, 3000); // Change every 3 seconds
+            setCurrent((prev) => (prev + 1) % count);
+        }, 3500);
         return () => clearInterval(timer);
-    }, [item.images.length]);
+    }, [inView, paused, reduced, count]);
 
     return (
         <div
             ref={ref}
-            className={`flex flex-col lg:flex-row ${isAlternate ? 'lg:flex-row-reverse' : ''} gap-12 lg:gap-24 items-center mb-32 transition-all duration-1000 ease-out transform ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-20'}`}
+            className="group"
+            onPointerEnter={() => setPaused(true)}
+            onPointerLeave={() => setPaused(false)}
+            onFocus={() => setPaused(true)}
+            onBlur={() => setPaused(false)}
         >
-            {/* Image Side with Slideshow & Spinning Border */}
-            <div className="w-full lg:w-1/2">
-                <div className="relative p-[4px] rounded-[40px] overflow-hidden group w-full aspect-video">
-                    {/* Spinning Gradient Border */}
-                    <div className="absolute inset-[-150%] animate-[spin_4s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#000000_0%,#7e22ce_50%,#000000_100%)] opacity-100" />
+            <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-line bg-panel">
+                {images.map((src, idx) => (
+                    <div
+                        key={src}
+                        aria-hidden={idx !== current}
+                        className={`absolute inset-0 transition-opacity duration-1000 ease-out-expo ${idx === current ? 'opacity-100' : 'opacity-0'}`}
+                    >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                            src={src}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            className="absolute inset-0 h-full w-full scale-110 object-cover opacity-40 blur-2xl"
+                        />
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                            src={src}
+                            alt={`${label}, photo ${idx + 1} of ${count}`}
+                            loading="lazy"
+                            decoding="async"
+                            className="relative h-full w-full object-contain transition-transform duration-1000 ease-out-expo group-hover:scale-[1.02]"
+                        />
+                    </div>
+                ))}
+                <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-void/60 to-transparent" />
+                <span aria-hidden className="corners pointer-events-none absolute inset-3 rounded-lg opacity-70" />
+                <span className="absolute bottom-4 left-5 font-mono text-[0.6875rem] uppercase tracking-[0.22em] text-ink/80 tabular-nums">
+                    {pad(current + 1)} <span className="text-dim">/</span> {pad(count)}
+                </span>
+            </div>
 
-                    {/* Inner Content */}
-                    <div className="relative w-full h-full bg-black rounded-[36px] overflow-hidden">
-                        {item.images.map((img, idx) => (
-                            <img
-                                key={idx}
-                                src={img}
-                                alt={`${item.title} ${idx}`}
-                                className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-1000 ${idx === currentImage ? 'opacity-90' : 'opacity-0'}`}
+            {count > 1 && (
+                <div className="mt-3 flex items-center gap-1">
+                    {images.map((src, idx) => (
+                        <button
+                            key={src}
+                            type="button"
+                            onClick={() => setCurrent(idx)}
+                            aria-label={`Show photo ${idx + 1} of ${count}`}
+                            aria-pressed={idx === current}
+                            className="group/dot flex h-6 items-center px-1"
+                        >
+                            <span
+                                className={`block h-px transition-all duration-500 ease-out-expo ${idx === current ? 'w-10 bg-signal-soft' : 'w-5 bg-line-strong group-hover/dot:bg-mute'}`}
                             />
-                        ))}
-                    </div>
+                        </button>
+                    ))}
                 </div>
-            </div>
-
-            {/* Text Side */}
-            <div className="w-full lg:w-1/2 relative">
-                <div className="flex flex-col space-y-6">
-                    <div>
-                        <div className="flex items-center gap-3 mb-3">
-                            <div className="h-[1px] w-8 bg-purple-500"></div>
-                            <h2 className="text-purple-400 font-bold tracking-[0.2em] text-sm uppercase">{item.id}</h2>
-                        </div>
-                        <h3 className="text-4xl md:text-5xl font-bold text-white leading-tight">
-                            {item.subtitle}
-                        </h3>
-                    </div>
-                    <div className="text-lg text-gray-400 leading-relaxed font-light">
-                        <p>{item.description}</p>
-                    </div>
-                </div>
-            </div>
+            )}
         </div>
     );
-};
+}
 
-export function ExhibitionSection() {
+/** One exhibition: the slideshow beside its number, heading and write-up. */
+function ExhibitionRow({ item, isAlternate }) {
     return (
-        <section className="relative w-full pt-24 pb-0 px-4 md:px-8 z-10">
-            <div className="max-w-[1400px] mx-auto">
-                <div className="mb-24 text-center">
-                    <h2 className="text-3xl md:text-5xl font-bold text-white tracking-tighter mb-6 relative inline-block">
-                        EXHIBITIONS
-                        {/* Underline */}
-                        <div className="absolute -bottom-4 left-0 w-full h-2 bg-purple-600 rounded-full"></div>
-                    </h2>
+        <article className="grid items-center gap-10 border-t border-line pt-12 md:pt-16 lg:grid-cols-12 lg:gap-16">
+            <Reveal className={`lg:col-span-7 ${isAlternate ? 'lg:order-2' : ''}`}>
+                <Slideshow images={item.images} label={item.subtitle} />
+            </Reveal>
+
+            <div className="lg:col-span-5">
+                <Reveal>
+                    <p className="eyebrow flex items-center gap-3">
+                        <span aria-hidden className="h-px w-8 bg-signal-soft/60" />
+                        <span className="text-signal-soft">{item.id}</span>
+                    </p>
+                </Reveal>
+                <Reveal delay={0.06}>
+                    <h3 className="mt-5 text-3xl font-semibold leading-[1.05] tracking-[-0.03em] text-balance text-ink md:text-4xl">
+                        {item.subtitle}
+                    </h3>
+                </Reveal>
+                <Reveal delay={0.12}>
+                    <p className="mt-6 leading-relaxed text-mute md:text-[1.05rem]">{item.description}</p>
+                </Reveal>
+                <Reveal delay={0.18}>
+                    <p className="mt-8 font-mono text-[0.6875rem] uppercase tracking-[0.18em] text-dim">
+                        <span className="text-mute">{pad(item.images.length)}</span> {item.images.length === 1 ? 'photo' : 'photos'}
+                    </p>
+                </Reveal>
+            </div>
+        </article>
+    );
+}
+
+export function ExhibitionSection({ index = '01' }) {
+    return (
+        <section id="exhibitions" className="scroll-mt-20 py-24 md:py-32">
+            <div className="mx-auto max-w-7xl px-6 md:px-10">
+                <SectionHeading
+                    index={index}
+                    eyebrow={`${pad(exhibitions.length)} events`}
+                    title="Exhibitions"
+                />
+                <div className="mt-14 space-y-16 md:mt-20 md:space-y-24">
+                    {exhibitions.map((item, idx) => (
+                        <ExhibitionRow key={item.id} item={item} isAlternate={idx % 2 !== 0} />
+                    ))}
                 </div>
-                {exhibitions.map((item, index) => (
-                    <SlideshowBlock key={index} item={item} index={index} isAlternate={index % 2 !== 0} />
-                ))}
             </div>
         </section>
     );
