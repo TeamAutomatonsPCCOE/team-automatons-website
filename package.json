@@ -12,8 +12,6 @@
     "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "^9.5.0",
     "@react-three/postprocessing": "^3.2.2",
-    "@splinetool/react-spline": "^4.1.0",
-    "@splinetool/runtime": "^1.12.33",
     "cloudinary": "^2.8.0",
     "clsx": "^2.1.1",
     "gl-matrix": "^3.4.4",
