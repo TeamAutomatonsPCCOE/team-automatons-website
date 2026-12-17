@@ -22,8 +22,8 @@ const SPIN_DELAY = 1.6;
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 /**
- * Clones the rover, leaves out the carpet and label it was modelled on,
- * gives every mesh a hologram twin for the opening scan, and normalises it:
+ * Clones the rover with its red carpet and name plate, gives every mesh a
+ * hologram twin for the opening scan, and normalises the rover:
  * longest horizontal side to ROVER_LENGTH, centred, wheels on y = 0.
  */
 function prepareRover(scene, uniforms) {
@@ -36,13 +36,17 @@ function prepareRover(scene, uniforms) {
     copy.traverse((child) => {
         if (child.isMesh) meshes.push(child);
     });
-    const hidden = [];
+    // The red carpet and the name plate stay: the rover is shown as it was
+    // modelled. They are left out of the measurements below, so the rover
+    // itself keeps the same size and position.
+    const set = [];
     meshes.forEach((child) => {
+        child.material = Array.isArray(child.material) ? child.material.map((m) => m.clone()) : child.material.clone();
         if (/fabric|^text/i.test(child.name)) {
-            hidden.push(child);
+            // The carpet is there from the start; only the rover scans in.
+            set.push(child);
             return;
         }
-        child.material = Array.isArray(child.material) ? child.material.map((m) => m.clone()) : child.material.clone();
         (Array.isArray(child.material) ? child.material : [child.material]).forEach((m) => {
             m.envMapIntensity = 1.2;
             applyScanToMaterial(m, uniforms);
@@ -55,19 +59,22 @@ function prepareRover(scene, uniforms) {
         twin.renderOrder = 2;
         child.add(twin);
     });
-    // Removed rather than hidden, so they do not count towards the bounding box.
-    hidden.forEach((mesh) => mesh.removeFromParent());
+    const measure = () => {
+        copy.updateMatrixWorld(true);
+        const bounds = new Box3();
+        meshes.forEach((mesh) => {
+            if (!set.includes(mesh)) bounds.expandByObject(mesh, true);
+        });
+        return bounds;
+    };
 
-    copy.updateMatrixWorld(true);
-    const box = new Box3().setFromObject(copy, true);
+    let box = measure();
     const size = box.getSize(new Vector3());
     copy.scale.setScalar(ROVER_LENGTH / Math.max(size.x, size.z));
-    copy.updateMatrixWorld(true);
-    box.setFromObject(copy, true);
+    box = measure();
     const centre = box.getCenter(new Vector3());
     copy.position.set(-centre.x, -box.min.y, -centre.z);
-    copy.updateMatrixWorld(true);
-    box.setFromObject(copy, true);
+    box = measure();
 
     // The scan runs along the rover's length.
     const scaled = box.getSize(new Vector3());
@@ -199,16 +206,6 @@ function Controls({ reducedMotion }) {
     );
 }
 
-/** A dark ground lit warm by the low sun, fading into the fog. */
-function Ground() {
-    return (
-        <mesh rotation-x={-Math.PI / 2}>
-            <circleGeometry args={[60, 72]} />
-            <meshStandardMaterial color="#120d0c" roughness={0.94} metalness={0} envMapIntensity={0.35} />
-        </mesh>
-    );
-}
-
 /** Mars at dusk, built in place so nothing is fetched for it. */
 function Dusk() {
     return (
@@ -232,7 +229,7 @@ function Dusk() {
 }
 
 /**
- * Kartikeya 2.0 on a Martian floor at dusk. Drag to turn it; it turns slowly
+ * Kartikeya 2.0 on its red carpet, lit like Mars at dusk. Drag to turn it; it turns slowly
  * on its own otherwise. It renders only while on screen, and holds still for
  * visitors who prefer reduced motion.
  */
@@ -275,11 +272,10 @@ export default function RoverViewer({ className = '' }) {
                 <color attach="background" args={[BACKGROUND]} />
                 <fog attach="fog" args={[BACKGROUND, 12, 28]} />
                 <Dusk />
-                <Ground />
                 <Suspense fallback={null}>
                     <Rover uniforms={uniforms} reducedMotion={reducedMotion} onReady={onReady} />
                     {/* Inside the same boundary, so its single frame is drawn with the rover in place. */}
-                    <ContactShadows position={[0, 0.005, 0]} scale={9} resolution={512} blur={2.6} far={2.4} opacity={0.8} color="#000000" frames={1} />
+                    <ContactShadows position={[0, 0.02, 0]} scale={9} resolution={512} blur={2.6} far={2.4} opacity={0.8} color="#000000" frames={1} />
                 </Suspense>
                 <Framing />
                 <Controls reducedMotion={reducedMotion} />
