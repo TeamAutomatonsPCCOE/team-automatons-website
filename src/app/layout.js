@@ -1,6 +1,7 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import SiteIntro from "@/components/ui/SiteIntro";
+import { SEEN_KEY } from "@/components/intro/introLayout";
 import { SmoothScroll } from "@/components/site/SmoothScroll";
 
 const geistSans = Geist({
@@ -44,14 +45,23 @@ export const metadata = {
   },
 };
 
+/*
+ * Runs before the page paints: on a first visit, mark <html> so the page
+ * stays covered until the intro takes over (see SiteIntro).
+ */
+const introCover = `try{if(!localStorage.getItem(${JSON.stringify(SEEN_KEY)}))document.documentElement.dataset.intro="1"}catch(e){}`;
+
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: introCover }} />
+      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased overflow-x-hidden bg-void text-ink`}
       >
         <SmoothScroll />
-        <SiteIntro enableAudio={false} />
+        <SiteIntro />
         {children}
       </body>
     </html>

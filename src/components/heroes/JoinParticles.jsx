@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useReducedMotion } from 'motion/react';
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, Plane, Raycaster, Vector2, Vector3 } from 'three';
+import { loadTeamLogo, sampleMark } from '@/components/scene/teamMark';
 import { HeroCanvas, ViewShift, seeded, usePointer } from './HeroCanvas';
 
 /*
@@ -13,44 +14,14 @@ import { HeroCanvas, ViewShift, seeded, usePointer } from './HeroCanvas';
  */
 
 const BACKGROUND = '#05060a';
-const LOGO = '/logo.png';
-/** Rows of logo.png that hold the mark; the wordmark under it is too small to draw in points. */
-const MARK_ROWS = 74;
 const COUNT = 7000;
 /** The mark's width in scene units. */
 const WIDTH = 5.6;
 
 /** Points inside the mark, in scene units, centred on the origin. */
-async function sampleMark() {
-    const image = new Image();
-    image.src = LOGO;
-    await image.decode();
-    const scale = 5;
-    const width = image.naturalWidth * scale;
-    const height = Math.min(image.naturalHeight, MARK_ROWS) * scale;
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    const context = canvas.getContext('2d', { willReadFrequently: true });
-    context.imageSmoothingEnabled = true;
-    context.drawImage(image, 0, 0, image.naturalWidth * scale, image.naturalHeight * scale);
-    const { data } = context.getImageData(0, 0, width, height);
-    const inside = [];
-    for (let y = 0; y < height; y += 1) {
-        for (let x = 0; x < width; x += 1) {
-            if (data[(y * width + x) * 4 + 3] > 150) inside.push(x, y);
-        }
-    }
-    const random = seeded(11);
-    const points = new Float32Array(COUNT * 3);
-    const unit = WIDTH / width;
-    for (let i = 0; i < COUNT; i += 1) {
-        const k = Math.floor(random() * (inside.length / 2)) * 2;
-        points[i * 3] = (inside[k] + random() - width / 2) * unit;
-        points[i * 3 + 1] = -(inside[k + 1] + random() - height / 2) * unit;
-        points[i * 3 + 2] = (random() - 0.5) * 0.25;
-    }
-    return points;
+async function sampleTargets() {
+    const image = await loadTeamLogo();
+    return sampleMark(image, { count: COUNT, width: WIDTH, random: seeded(11) });
 }
 
 function buildGeometry(targets) {
@@ -163,7 +134,7 @@ function Mark({ reduced }) {
 
     useEffect(() => {
         let cancelled = false;
-        sampleMark()
+        sampleTargets()
             .then((points) => !cancelled && setTargets(points))
             .catch(() => {});
         return () => {

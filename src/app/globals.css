@@ -233,6 +233,68 @@ html.lenis body {
   animation-delay: 4s;
 }
 
+/*
+ * The first-visit intro (SiteIntro). Until it mounts, a cover hides the
+ * page; it lifts by itself after a few seconds should the intro never come.
+ */
+html[data-intro] {
+  overflow: hidden;
+}
+html[data-intro] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: #05060a;
+  pointer-events: none;
+  animation: intro-cover-lift 0.4s ease 8s forwards;
+}
+@keyframes intro-cover-lift {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+.site-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: hidden;
+  background: #05060a;
+}
+.site-intro[data-leaving] {
+  animation: intro-leave var(--intro-fade) ease forwards;
+}
+.site-intro__stage {
+  position: absolute;
+  inset: 0;
+  transition:
+    transform var(--intro-fade) cubic-bezier(0.4, 0, 1, 1),
+    filter var(--intro-fade) ease;
+}
+.site-intro[data-leaving] .site-intro__stage {
+  transform: scale(1.06);
+  filter: blur(6px);
+}
+.site-intro__skip {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  opacity: 0;
+  animation: intro-skip 0.6s ease 0.8s forwards;
+}
+@keyframes intro-skip {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes intro-leave {
+  to {
+    opacity: 0;
+  }
+}
+
 /* A slow pulse for live indicators. */
 @keyframes signal-pulse {
   0%,

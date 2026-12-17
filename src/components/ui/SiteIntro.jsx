@@ -1,51 +1,114 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import dynamic from 'next/dynamic';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { useReducedMotion } from 'motion/react';
+import { INTRO_TIMING as T, SEEN_KEY } from '@/components/intro/introLayout';
 
-export default function SiteIntro({ enableAudio = false }) {
-    const [show, setShow] = useState(false);
-    const videoRef = useRef(null);
+/*
+ * The first-visit intro: the team's intro film, drawn live by IntroScene,
+ * then a fade into the page. It plays once per browser; Skip, or Escape,
+ * ends it early.
+ *
+ * Before the page hydrates, a script in the layout marks <html> with
+ * data-intro for a first visit, which covers the page (see globals.css) so
+ * it does not flash before the intro starts.
+ */
+
+const IntroScene = dynamic(() => import('@/components/intro/IntroScene'), { ssr: false });
+
+const TAGLINE = 'Rising to the challenge, raised by dreams.';
+
+/* Whether this browser has yet to see the intro: read on the client only. */
+const listeners = new Set();
+let dismissed = false;
+
+function subscribe(listener) {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+}
+
+function isPending() {
+    if (dismissed) return false;
+    try {
+        return !window.localStorage.getItem(SEEN_KEY);
+    } catch {
+        return false;
+    }
+}
+
+const notPendingOnServer = () => false;
+
+function dismiss() {
+    dismissed = true;
+    try {
+        window.localStorage.setItem(SEEN_KEY, 'true');
+    } catch {
+        // Private modes can refuse storage; the intro simply plays again next time.
+    }
+    document.documentElement.removeAttribute('data-intro');
+    listeners.forEach((listener) => listener());
+}
+
+function IntroOverlay() {
+    const reduced = useReducedMotion() ?? false;
+    const [started, setStarted] = useState(false);
+    const [leaving, setLeaving] = useState(false);
+    const begin = useCallback(() => setStarted(true), []);
+    const leave = useCallback(() => setLeaving(true), []);
+
+    // Start with the canvas's first frame, or without it if it is slow to come.
+    useEffect(() => {
+        const id = window.setTimeout(begin, 2500);
+        return () => window.clearTimeout(id);
+    }, [begin]);
 
     useEffect(() => {
-        // Check if user has seen the intro
-        const hasSeen = localStorage.getItem('hasSeenIntro');
+        if (!started) return undefined;
+        const id = window.setTimeout(leave, (reduced ? T.reducedLeaveAt : T.leaveAt) * 1000);
+        return () => window.clearTimeout(id);
+    }, [started, reduced, leave]);
 
-        // If not seen, show the video
-        if (!hasSeen) {
-            setShow(true);
-        }
-    }, []);
+    useEffect(() => {
+        if (!leaving) return undefined;
+        const id = window.setTimeout(dismiss, T.fade * 1000);
+        return () => window.clearTimeout(id);
+    }, [leaving]);
 
-    const handleVideoEnd = () => {
-        // Mark as seen so it doesn't play again
-        localStorage.setItem('hasSeenIntro', 'true');
+    useEffect(() => {
+        const onKey = (event) => {
+            if (event.key === 'Escape') leave();
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [leave]);
 
-        // Fade out or hide immediately
-        setShow(false);
-    };
-
-    // If we shouldn't show the video, return null (don't render anything)
-    if (!show) return null;
+    const timing = { '--intro-fade': `${T.fade}s` };
 
     return (
-        <div className="fixed inset-0 z-[9999] bg-black flex items-center justify-center">
-            <video
-                ref={videoRef}
-                src="https://res.cloudinary.com/dmaiwu7zn/video/upload/f_auto:video,q_auto/v1/team-automatons/intro-video"
-                className="w-full h-full object-contain md:object-cover"
-                autoPlay
-                playsInline
-                muted={!enableAudio} // Controlled by prop, default is muted (true) if enableAudio is false
-                onEnded={handleVideoEnd}
-            />
+        <div
+            className="site-intro"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Team Automatons"
+            data-lenis-prevent
+            data-started={started || undefined}
+            data-leaving={leaving || undefined}
+            style={timing}
+        >
+            <div className="site-intro__stage">
+                <IntroScene reduced={reduced} onReady={begin} />
+                <p className="sr-only">{TAGLINE}</p>
+            </div>
 
-            {/* Skip Button */}
-            <button
-                onClick={handleVideoEnd}
-                className="absolute top-8 right-8 text-white/70 hover:text-white border border-white/20 bg-black/20 hover:bg-black/40 backdrop-blur-md px-6 py-2 rounded-full text-sm transition-all duration-300 tracking-wider uppercase font-light"
-            >
-                Skip
+            <button type="button" onClick={leave} className="site-intro__skip btn btn-ghost">
+                Skip intro
             </button>
         </div>
     );
+}
+
+export default function SiteIntro() {
+    const pending = useSyncExternalStore(subscribe, isPending, notPendingOnServer);
+    return pending ? <IntroOverlay /> : null;
 }
