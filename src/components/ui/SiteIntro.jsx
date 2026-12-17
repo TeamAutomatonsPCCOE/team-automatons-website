@@ -3,25 +3,25 @@
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { useReducedMotion } from 'motion/react';
-import { INTRO_TIMING as T, SEEN_KEY } from '@/components/intro/introLayout';
+import { INTRO_TIMING as T } from '@/components/intro/introLayout';
 
 /*
- * The first-visit intro: the team's intro film, drawn live by IntroScene,
- * then a fade into the page. It plays once per browser; Skip, or Escape,
- * ends it early.
+ * The intro: the team's intro film, drawn live by IntroScene, then a fade
+ * into the page. Skip, or Escape, ends it early.
  *
- * Before the page hydrates, a script in the layout marks <html> with
- * data-intro for a first visit, which covers the page (see globals.css) so
- * it does not flash before the intro starts.
+ * Whether a load plays it is decided before the page hydrates, by a script
+ * in the layout: the home page plays it, up to three times in five minutes
+ * (INTRO_REPLAYS). That script marks <html> with data-intro, which covers
+ * the page (see globals.css) so it does not flash before the intro starts;
+ * the overlay shows while the mark is there.
  */
 
 const IntroScene = dynamic(() => import('@/components/intro/IntroScene'), { ssr: false });
 
 const TAGLINE = 'Rising to the challenge, raised by dreams.';
 
-/* Whether this browser has yet to see the intro: read on the client only. */
+/* Whether this load is to play the intro: read on the client only. */
 const listeners = new Set();
-let dismissed = false;
 
 function subscribe(listener) {
     listeners.add(listener);
@@ -29,23 +29,12 @@ function subscribe(listener) {
 }
 
 function isPending() {
-    if (dismissed) return false;
-    try {
-        return !window.localStorage.getItem(SEEN_KEY);
-    } catch {
-        return false;
-    }
+    return document.documentElement.dataset.intro === '1';
 }
 
 const notPendingOnServer = () => false;
 
 function dismiss() {
-    dismissed = true;
-    try {
-        window.localStorage.setItem(SEEN_KEY, 'true');
-    } catch {
-        // Private modes can refuse storage; the intro simply plays again next time.
-    }
     document.documentElement.removeAttribute('data-intro');
     listeners.forEach((listener) => listener());
 }

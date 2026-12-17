@@ -4,8 +4,11 @@
  * scene scales that frame to the screen.
  */
 
-/** Where a browser records that it has seen the intro. */
-export const SEEN_KEY = 'hasSeenIntro';
+/**
+ * The intro plays on each load of the home page, but no more than `max`
+ * times in any `withinMs`: a browser keeps the times it played under `key`.
+ */
+export const INTRO_REPLAYS = { key: 'introPlays', max: 3, withinMs: 5 * 60 * 1000 };
 
 /** Seconds from the first frame. */
 export const INTRO_TIMING = {

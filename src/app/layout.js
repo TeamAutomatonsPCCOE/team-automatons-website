@@ -1,7 +1,7 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import SiteIntro from "@/components/ui/SiteIntro";
-import { SEEN_KEY } from "@/components/intro/introLayout";
+import { INTRO_REPLAYS } from "@/components/intro/introLayout";
 import { SmoothScroll } from "@/components/site/SmoothScroll";
 
 const geistSans = Geist({
@@ -46,10 +46,14 @@ export const metadata = {
 };
 
 /*
- * Runs before the page paints: on a first visit, mark <html> so the page
- * stays covered until the intro takes over (see SiteIntro).
+ * Runs before the page paints, and decides whether this load plays the
+ * intro: only the home page does, and only if it has played fewer than
+ * INTRO_REPLAYS.max times in the last INTRO_REPLAYS.withinMs. If so, it
+ * records this play and marks <html>, so the page stays covered until the
+ * intro takes over (see SiteIntro). Where storage is refused, it plays.
  */
-const introCover = `try{if(!localStorage.getItem(${JSON.stringify(SEEN_KEY)}))document.documentElement.dataset.intro="1"}catch(e){}`;
+const { key: playsKey, max: maxPlays, withinMs } = INTRO_REPLAYS;
+const introCover = `(function(){if(location.pathname!=="/")return;var k=${JSON.stringify(playsKey)},now=Date.now(),p=[];try{p=JSON.parse(localStorage.getItem(k)||"[]").filter(function(t){return typeof t==="number"&&t<=now&&now-t<${withinMs}})}catch(e){p=[]}if(p.length>=${maxPlays})return;p.push(now);try{localStorage.setItem(k,JSON.stringify(p))}catch(e){}document.documentElement.dataset.intro="1"})()`;
 
 export default function RootLayout({ children }) {
   return (
