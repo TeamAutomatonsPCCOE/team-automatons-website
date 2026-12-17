@@ -1,5 +1,5 @@
 import { Navbar } from '@/components/ui/navbar'
-import { Section } from '@/components/blocks/Section'
+import { RoverHero } from '@/components/rover/RoverHero'
 import { WhatWeDo } from '@/components/blocks/WhatWeDo'
 import { VisionMission } from '@/components/blocks/VisionMission'
 import LogoLoop from '@/components/ui/LogoLoop'
@@ -36,7 +36,7 @@ const partnerLogos = [
 export default function Home() {
   return (
     <main className="bg-black min-h-screen">
-      <Section />
+      <RoverHero />
       <WhatWeDo />
       <VisionMission />
 
