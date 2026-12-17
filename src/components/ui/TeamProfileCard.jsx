@@ -1,68 +1,97 @@
-import React from 'react';
-import { Mail, Linkedin } from 'lucide-react';
+'use client';
 
-// Fallback SVGs
+import { useState } from 'react';
+import { getCloudinaryUrl } from '@/lib/cloudinary';
+
 const MailIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></svg>
+    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></svg>
 );
 
 const LinkedinIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" /><rect width="4" height="12" x="2" y="9" /><circle cx="4" cy="4" r="2" /></svg>
+    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" /><rect width="4" height="12" x="2" y="9" /><circle cx="4" cy="4" r="2" /></svg>
 );
 
-import { getCloudinaryUrl } from '@/lib/cloudinary';
+const iconButton =
+    'inline-flex h-8 w-8 items-center justify-center rounded-full border border-line-strong bg-void/60 text-ink/80 backdrop-blur-md transition-colors duration-300 hover:border-signal-soft/60 hover:bg-signal-deep/70 hover:text-ink';
 
-export function TeamProfileCard({ name, role, companyRole, photo, email, linkedin }) {
+function initialsOf(name) {
+    return name
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part[0])
+        .join('')
+        .toUpperCase();
+}
+
+/**
+ * A member card: a portrait in a hairline frame that warms to full colour on
+ * hover, the name, the role in mono, and small links to mail and LinkedIn.
+ */
+export function TeamProfileCard({ name, role, companyRole, photo, email, linkedin, index }) {
+    const [failed, setFailed] = useState(false);
     const optimizedPhoto = getCloudinaryUrl(photo);
+    const displayName = name.trim();
+    const mailIsWeb = email?.startsWith('http');
+
     return (
-        <div className="relative w-full p-4"> {/* Padding to accommodate the electric noise which extends outside */}
-            <div className="relative w-full h-full rounded-2xl p-[2px] overflow-hidden group shadow-[0_0_15px_rgba(176,38,255,0.3)]">
-                {/* Spinning Gradient Border */}
-                <div className="absolute inset-[-1000%] animate-[spin_2s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#000000_0%,#b026ff_50%,#000000_100%)]" />
-
-                <div className="relative w-full h-full bg-black rounded-2xl overflow-hidden">
-
-                    {/* Image */}
-                    <div className="relative w-full aspect-[4/3] overflow-hidden">
-                        <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-80 z-10" />
-                        <img
-                            src={optimizedPhoto || "/team/member.jpg"}
-                            alt={name}
-                            className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-110"
-                        />
-
-                        {/* Social Links Pop-up (Overlay on image bottom) */}
-                        <div className="absolute bottom-4 left-0 right-0 z-20 flex justify-center gap-4 translate-y-10 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-300 ease-out">
-                            {email && (
-                                <a
-                                    href={email.startsWith('http') ? email : `mailto:${email}`}
-                                    {...(email.startsWith('http') ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                                    className="p-3 rounded-full bg-purple-600 text-white shadow-[0_0_15px_purple] hover:scale-110 transition-transform"
-                                >
-                                    <MailIcon />
-                                </a>
-                            )}
-                            {linkedin && (
-                                <a
-                                    href={linkedin}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="p-3 rounded-full bg-[#0077b5] text-white shadow-[0_0_15px_#0077b5] hover:scale-110 transition-transform"
-                                >
-                                    <LinkedinIcon />
-                                </a>
-                            )}
-                        </div>
+        <article className="group">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-xl border border-line bg-panel">
+                {failed ? (
+                    <div className="grid-lines flex h-full w-full items-center justify-center">
+                        <span className="font-mono text-2xl tracking-[0.2em] text-dim">{initialsOf(name)}</span>
                     </div>
-
-                    {/* Text Details */}
-                    <div className="p-4 text-center border-t border-purple-500/20 bg-black/80 backdrop-blur-md relative z-20">
-                        <h3 className="text-sm font-bold text-white group-hover:text-purple-400 transition-colors uppercase tracking-wider">{name}</h3>
-                        <p className="text-xs text-purple-400/80 font-mono mt-1">{role}</p>
-                        {companyRole && <p className="text-[10px] text-gray-400 font-mono mt-1 italic">{companyRole}</p>}
+                ) : (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                        src={optimizedPhoto || '/team/member.jpg'}
+                        alt={displayName}
+                        width={500}
+                        height={625}
+                        loading="lazy"
+                        decoding="async"
+                        onError={() => setFailed(true)}
+                        className="h-full w-full object-cover object-top grayscale-[45%] transition-[transform,filter] duration-700 ease-out-expo group-hover:scale-[1.04] group-hover:grayscale-0"
+                    />
+                )}
+                <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-void/60 to-transparent" />
+                {(email || linkedin) && (
+                    <div className="absolute bottom-3 right-3 flex gap-1.5">
+                        {email && (
+                            <a
+                                href={mailIsWeb ? email : `mailto:${email}`}
+                                {...(mailIsWeb ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                                aria-label={`Email ${displayName}`}
+                                className={iconButton}
+                            >
+                                <MailIcon />
+                            </a>
+                        )}
+                        {linkedin && (
+                            <a
+                                href={linkedin}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={`${displayName} on LinkedIn`}
+                                className={iconButton}
+                            >
+                                <LinkedinIcon />
+                            </a>
+                        )}
                     </div>
-                </div>
+                )}
+                {index && (
+                    <span aria-hidden className="absolute left-3 top-3 rounded-full bg-void/60 px-2 py-0.5 font-mono text-[0.625rem] tracking-[0.18em] text-mute backdrop-blur-sm">
+                        {index}
+                    </span>
+                )}
             </div>
-        </div>
+
+            <div className="mt-4">
+                <h3 className="text-[0.95rem] font-medium leading-snug tracking-tight text-ink">{displayName}</h3>
+                <p className="mt-1.5 font-mono text-[0.6875rem] uppercase leading-relaxed tracking-[0.12em] text-mute">{role.trim()}</p>
+                {companyRole?.trim() && <p className="mt-2 text-xs leading-relaxed text-mute/80">{companyRole.trim()}</p>}
+            </div>
+        </article>
     );
 }

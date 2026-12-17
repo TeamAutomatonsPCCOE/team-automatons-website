@@ -1,88 +1,102 @@
 'use client';
 
-import React, { useRef, useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import { useNavHidden } from '@/components/site/useNavHidden';
 
-// Years in ascending order (2012 -> 2026) as requested
-const years = Array.from({ length: 2026 - 2012 + 1 }, (_, i) => 2012 + i);
+/** Every year the roster can show, in ascending order (2012 -> 2026) as requested. */
+export const TEAM_YEARS = Array.from({ length: 2026 - 2012 + 1 }, (_, i) => 2012 + i);
 
-export function TeamTimeline({ selectedYear, onYearSelect }) {
-    const scrollContainerRef = useRef(null);
+/**
+ * The sticky year selector for the team roster: a segmented mono control
+ * with a sliding indicator. Arrow keys, Home and End move between years.
+ */
+export function TeamTimeline({ selectedYear, onYearSelect, years = TEAM_YEARS, panelId }) {
+    const scrollerRef = useRef(null);
+    const reduced = useReducedMotion();
+    const tucked = useNavHidden();
 
-    // Auto-scroll to selected year
+    // Keep the chosen year in view when the bar scrolls sideways on small screens.
     useEffect(() => {
-        if (scrollContainerRef.current) {
-            const activeEl = scrollContainerRef.current.querySelector('[data-active="true"]');
-            if (activeEl) {
-                const container = scrollContainerRef.current;
-                const scrollLeft = activeEl.offsetLeft - (container.clientWidth / 2) + (activeEl.clientWidth / 2);
-                container.scrollTo({ left: scrollLeft, behavior: 'smooth' });
-            }
-        }
-    }, [selectedYear]);
+        const container = scrollerRef.current;
+        if (!container) return;
+        const active = container.querySelector('[data-active="true"]');
+        if (!active) return;
+        const left = active.offsetLeft - container.clientWidth / 2 + active.clientWidth / 2;
+        container.scrollTo({ left, behavior: reduced ? 'auto' : 'smooth' });
+    }, [selectedYear, reduced]);
+
+    const choose = (year) => {
+        onYearSelect(year);
+        scrollerRef.current?.querySelector(`[data-year="${year}"]`)?.focus({ preventScroll: true });
+    };
+
+    const onKeyDown = (event) => {
+        const at = years.indexOf(selectedYear);
+        let next = null;
+        if (event.key === 'ArrowRight') next = years[Math.min(at + 1, years.length - 1)];
+        else if (event.key === 'ArrowLeft') next = years[Math.max(at - 1, 0)];
+        else if (event.key === 'Home') next = years[0];
+        else if (event.key === 'End') next = years[years.length - 1];
+        if (next == null) return;
+        event.preventDefault();
+        if (next !== selectedYear) choose(next);
+    };
 
     return (
-        <div className="relative w-full border-b border-purple-500/20 bg-black/80 backdrop-blur-xl sticky top-20 z-40 overflow-hidden">
-
-            {/* Electric Noise Filter for the line */}
-            <svg className="hidden">
-                <filter id="electric-turbulence">
-                    <feTurbulence type="fractalNoise" baseFrequency="0.5" numOctaves="3" result="noise" />
-                    <feDisplacementMap in="SourceGraphic" in2="noise" scale="6" />
-                </filter>
-            </svg>
-
-            {/* Gradient Fade Edges */}
-            <div className="absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-black via-black/90 to-transparent z-10 pointer-events-none" />
-            <div className="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-black via-black/90 to-transparent z-10 pointer-events-none" />
-
-            {/* Electric Background Line */}
-            <div className="absolute top-1/2 left-0 right-0 h-[2px] -translate-y-1/2 opacity-50 pointer-events-none">
-                {/* This creates the jagged lightning effect spanning the whole width visually behind items */}
-                <div className="w-full h-full bg-purple-500 shadow-[0_0_15px_rgba(168,85,247,0.8)] animate-pulse"
-                    style={{ filter: "url(#electric-turbulence)" }}
-                />
-            </div>
-
-            <div
-                ref={scrollContainerRef}
-                className="flex items-center overflow-x-auto no-scrollbar py-24 px-4 md:px-0 scroll-smooth gap-12 md:gap-24 max-w-7xl mx-auto relative z-20"
-                style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-            >
-                {/* Spacer for centering start */}
-                <div className="w-[10vw] flex-shrink-0" />
-
-                {years.map((year, index) => {
-                    const isActive = selectedYear === year;
-                    // Alternating position effect (Up/Down) for "both sides" feel
-                    const isEven = index % 2 === 0;
-
-                    return (
-                        <button
-                            key={year}
-                            onClick={() => onYearSelect(year)}
-                            data-active={isActive}
-                            className={`group relative flex flex-col items-center flex-shrink-0 transition-all duration-500 focus:outline-none ${isActive ? 'scale-125 z-30' : 'opacity-60 hover:opacity-100 hover:scale-110'}`}
-                        >
-                            {/* Year Text - Alternating Top/Bottom */}
-                            <span className={`absolute ${isEven ? '-top-12' : '-bottom-12'} text-xl md:text-2xl font-bold tracking-widest font-mono transition-all duration-300 ${isActive ? 'text-purple-300 drop-shadow-[0_0_10px_rgba(168,85,247,0.8)]' : 'text-gray-500'}`}>
-                                {year}
-                            </span>
-
-                            {/* The Node */}
-                            <div className={`relative w-6 h-6 rotate-45 transition-all duration-300 ${isActive ? 'bg-purple-500 shadow-[0_0_20px_rgba(168,85,247,1)] scale-110' : 'bg-black border-2 border-purple-500/50 group-hover:border-purple-400'}`}>
-                                {/* Inner glow dot */}
-                                {isActive && <div className="absolute inset-0 bg-white animate-ping opacity-75" />}
-                            </div>
-
-                            {/* Vertical Connection Line to Text */}
-                            <div className={`absolute left-1/2 w-[1px] bg-purple-500/30 transition-all duration-500 ${isEven ? 'bottom-[100%] h-6' : 'top-[100%] h-6'} ${isActive ? 'bg-purple-400 shadow-[0_0_10px_purple]' : ''}`} />
-
-                        </button>
-                    );
-                })}
-
-                {/* Spacer for centering end */}
-                <div className="w-[10vw] flex-shrink-0" />
+        <div
+            className={`sticky z-30 transition-[top] duration-500 ease-out-expo ${
+                tucked ? 'top-3' : 'top-[4.75rem] md:top-[5.75rem]'
+            }`}
+        >
+            <div className="mx-auto max-w-7xl px-6 md:px-10">
+                {/* Measured as its own layout root so the indicator slides cleanly while the page scrolls. */}
+                <motion.div layoutRoot className="flex items-center gap-3 rounded-full border border-line bg-void/80 p-1.5 backdrop-blur-xl">
+                    <span className="eyebrow hidden shrink-0 items-center gap-2.5 pl-4 pr-2 md:flex">
+                        <span aria-hidden className="inline-block h-1.5 w-1.5 rounded-full bg-signal animate-signal" />
+                        Year
+                    </span>
+                    <span aria-hidden className="hidden h-5 w-px shrink-0 bg-line-strong md:block" />
+                    <motion.div
+                        ref={scrollerRef}
+                        layoutScroll
+                        role="tablist"
+                        aria-label="Team year"
+                        onKeyDown={onKeyDown}
+                        className="relative flex min-w-0 flex-1 items-center overflow-x-auto [scrollbar-width:none] max-md:[mask-image:linear-gradient(to_right,transparent,black_20px,black_calc(100%_-_20px),transparent)] [&::-webkit-scrollbar]:hidden"
+                    >
+                        {years.map((year) => {
+                            const isActive = selectedYear === year;
+                            return (
+                                <button
+                                    key={year}
+                                    type="button"
+                                    role="tab"
+                                    id={`team-year-${year}`}
+                                    aria-selected={isActive}
+                                    aria-controls={panelId}
+                                    tabIndex={isActive ? 0 : -1}
+                                    data-year={year}
+                                    data-active={isActive}
+                                    onClick={() => onYearSelect(year)}
+                                    className={`relative shrink-0 rounded-full px-3.5 py-2 font-mono text-[0.75rem] tracking-[0.12em] tabular-nums transition-colors duration-300 md:px-4 ${
+                                        isActive ? 'text-ink' : 'text-mute hover:text-ink'
+                                    }`}
+                                >
+                                    {isActive && (
+                                        <motion.span
+                                            layoutId="team-year-indicator"
+                                            aria-hidden
+                                            className="absolute inset-0 rounded-full bg-signal/15 ring-1 ring-inset ring-signal-soft/40"
+                                            transition={reduced ? { duration: 0 } : { type: 'spring', bounce: 0.15, duration: 0.5 }}
+                                        />
+                                    )}
+                                    <span className="relative">{year}</span>
+                                </button>
+                            );
+                        })}
+                    </motion.div>
+                </motion.div>
             </div>
         </div>
     );
