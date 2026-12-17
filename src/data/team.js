@@ -7,7 +7,7 @@ export const TEAM_CATEGORIES = ['BTech Members', 'TY Members', 'SY Members'];
 
 export const TEAM_DATA = {
     2026: {
-        groupPhoto: '/team/2026/group_2026.webp', // Placeholder - user needs to add correct path
+        groupPhoto: '/team/2026/group_2026.webp',
         "BTech Members": [
             {
                 id: '2026-c1',
@@ -521,7 +521,7 @@ export const TEAM_DATA = {
         ],
     },
     2025: {
-        groupPhoto: '/gallery/image.png', // Placeholder - user needs to add correct path
+        groupPhoto: '/gallery/image.png',
         "BTech Members": [
             {
                 id: '2025-b1',
@@ -945,70 +945,39 @@ export const TEAM_DATA = {
         ],
     },
     2024: {
-        groupPhoto: '/gallery/img3.jpg', // Placeholder - user needs to add correct path
+        groupPhoto: '/gallery/img3.jpg',
         "BTech Members": [],
         "TY Members": [],
         "SY Members": []
     },
     2023: {
-        groupPhoto: '/gallery/img5.jpg', // Placeholder - user needs to add correct path
-        "BTech Members": [],
-        "TY Members": [],
-        "SY Members": []
-    },
-    2022: {
-        groupPhoto: '/team/2022/group.jpg', // Placeholder - user needs to add correct path
-        "BTech Members": [],
-        "TY Members": [],
-        "SY Members": []
-    },
-    2021: {
-        groupPhoto: '/team/2021/group.jpg', // Placeholder - user needs to add correct path
-        "BTech Members": [],
-        "TY Members": [],
-        "SY Members": []
-    },
-    2020: {
-        groupPhoto: '/team/2020/group.jpg', // Placeholder - user needs to add correct path
+        groupPhoto: '/gallery/img5.jpg',
         "BTech Members": [],
         "TY Members": [],
         "SY Members": []
     },
     2019: {
-        groupPhoto: '/gallery/img1.jpg', // Placeholder - user needs to add correct path
+        groupPhoto: '/gallery/img1.jpg',
         "BTech Members": [],
         "TY Members": [],
         "SY Members": []
     },
     2018: {
-        groupPhoto: '/gallery/2018 TEAM PHOTO.JPG', // Placeholder - user needs to add correct path
+        groupPhoto: '/gallery/2018 TEAM PHOTO.JPG',
         "BTech Members": [],
         "TY Members": [],
         "SY Members": []
     },
     2017: {
-        groupPhoto: '/gallery/2017_team.JPG', // Placeholder - user needs to add correct path
-        "BTech Members": [],
-        "TY Members": [],
-        "SY Members": []
-    },
-    2016: {
-        groupPhoto: '/team/2016/group.jpg', // Placeholder - user needs to add correct path
+        groupPhoto: '/gallery/2017_team.JPG',
         "BTech Members": [],
         "TY Members": [],
         "SY Members": []
     },
     2015: {
-        groupPhoto: '/gallery/2015 TEAM PHOTO.jpg', // Placeholder - user needs to add correct path
+        groupPhoto: '/gallery/2015 TEAM PHOTO.jpg',
         "BTech Members": [],
         "TY Members": [],
         "SY Members": []
     },
-    2014: {
-        groupPhoto: '/gallery/2014 TEAM PHOTO.jpg', // Placeholder - user needs to add correct path
-        "BTech Members": [],
-        "TY Members": [],
-        "SY Members": []
-    },
-    // Add other years...
 };

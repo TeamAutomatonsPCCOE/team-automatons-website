@@ -177,7 +177,7 @@ export default function RoboconPage() {
                         </Reveal>
                     </div>
                     <Reveal delay={0.1} className="lg:col-span-6">
-                        <Photo src="/achievements/legacy-placeholder.jpg" alt="Robocon Arena" caption="Robocon Arena" meta="ABU Robocon" className="aspect-[4/3]" />
+                        <Photo src="/achievements/mr2_2019.jpg" alt="Robocon Arena" caption="Robocon Arena" meta="ABU Robocon" className="aspect-[4/3]" />
                     </Reveal>
                 </div>
             </section>

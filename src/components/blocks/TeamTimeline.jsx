@@ -3,9 +3,16 @@
 import { useEffect, useRef } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useNavHidden } from '@/components/site/useNavHidden';
+import { TEAM_CATEGORIES, TEAM_DATA } from '@/data/team';
 
-/** Every year the roster can show, in ascending order (2012 -> 2026) as requested. */
-export const TEAM_YEARS = Array.from({ length: 2026 - 2012 + 1 }, (_, i) => 2012 + i);
+/**
+ * Every year the roster can show, in ascending order: the years with a group
+ * photo or member profiles on file. A year added to the team data appears here.
+ */
+export const TEAM_YEARS = Object.keys(TEAM_DATA)
+    .map(Number)
+    .filter((year) => TEAM_DATA[year].groupPhoto || TEAM_CATEGORIES.some((category) => TEAM_DATA[year][category]?.length))
+    .sort((a, b) => a - b);
 
 /**
  * The sticky year selector for the team roster: a segmented mono control

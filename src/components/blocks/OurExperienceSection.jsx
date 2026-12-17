@@ -13,8 +13,7 @@ const IMAGES = [
     "/irc/IRC 25 Day1 [DoPy] 37.jpg",
     "/irc/IRC 25 Day1 [DoPy] 39.jpg",
     "/irc/IRC 25 Day1 [DoPy] 84.jpg",
-    "/irc/IRC 25 Day2 [DoPy] 4.jpg",
-    "/irc/image.png"
+    "/irc/IRC 25 Day2 [DoPy] 4.jpg"
 ];
 
 const AFTER_MOVIE = 'https://youtu.be/7J0k4ZvheAQ?si=NBAhqw9iMOgBI1e7';

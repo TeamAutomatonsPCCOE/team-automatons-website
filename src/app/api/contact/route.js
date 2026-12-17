@@ -2,6 +2,8 @@
 import { NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
 
+const TEAM_INBOX = 'automatons.robotics@gmail.com';
+
 /** Makes visitor text safe to place in the email's HTML. */
 function escapeHtml(value) {
     return value
@@ -28,23 +30,27 @@ export async function POST(req) {
         const email = oneLine(body.email);
         const message = body.message;
 
-        // WARNING: using placeholder credentials. 
-        // User must provide real credentials via environment variables for this to work in production.
-        // For now we will just log success or error based on the attempt.
+        // The team inbox sends the mail itself, with a Gmail App Password in EMAIL_PASSWORD.
+        // Without one nothing can be sent, so say so rather than report a send that never happened.
+        if (!process.env.EMAIL_PASSWORD) {
+            console.error('Contact form: EMAIL_PASSWORD is not set, so the message was not sent.');
+            return NextResponse.json(
+                { message: `The form can't send right now. Please email us at ${TEAM_INBOX}.` },
+                { status: 503 },
+            );
+        }
 
-        // Create a transporter
-        // Note: For Gmail, you often need an App Password if 2FA is on.
         const transporter = nodemailer.createTransport({
             service: 'gmail',
             auth: {
-                user: 'automatons.robotics@gmail.com', // Using the email provided by user
-                pass: process.env.EMAIL_PASSWORD || 'your-app-password-here' // Placeholder
-            }
+                user: TEAM_INBOX,
+                pass: process.env.EMAIL_PASSWORD,
+            },
         });
 
         const mailOptions = {
             from: email,
-            to: 'automatons.robotics@gmail.com',
+            to: TEAM_INBOX,
             // Replies go to the visitor; Gmail sends from the team's own address either way.
             replyTo: email,
             subject: `New Contact Form Submission from ${name}`,
@@ -65,17 +71,11 @@ export async function POST(req) {
       `
         };
 
-        // To prevent actual failures during demo if no password is set, we might mock success if password is default
-        if (!process.env.EMAIL_PASSWORD) {
-            console.log('Mock Email Sending (No Password Set):', mailOptions);
-            return NextResponse.json({ message: 'Message sent successfully (Mock)' }, { status: 200 });
-        }
-
         await transporter.sendMail(mailOptions);
 
         return NextResponse.json({ message: 'Message sent successfully' }, { status: 200 });
     } catch (error) {
         console.error('Email send error:', error);
-        return NextResponse.json({ message: 'Failed to send message', error: error.message }, { status: 500 });
+        return NextResponse.json({ message: 'Failed to send message. Please try again.' }, { status: 500 });
     }
 }

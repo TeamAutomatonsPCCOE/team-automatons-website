@@ -934,11 +934,11 @@ class InfiniteGridMenu {
     }
 }
 
+/** What the sphere shows if it is given no photos: the team's mark. */
 const defaultItems = [
     {
-        image: 'https://picsum.photos/900/900?grayscale',
-        link: 'https://google.com/',
-        title: '',
+        image: '/logo.png',
+        title: 'Team Automatons',
         description: ''
     }
 ];

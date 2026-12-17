@@ -11,7 +11,7 @@ export const exhibitions = [
         title: "Empowering Innovation at MSME Vendor Development Expo",
         subtitle: "Empowering Innovation at MSME Vendor Development Expo",
         description: "Proud to participate as an exhibitor in the MSME & IIF Vendor Development Programme cum Exhibition held at PCCOE Pune, a vibrant platform fostering industry–academia collaboration. The two-day event featured insightful sessions by DRDO experts, highlighting innovation, indigenous manufacturing, and opportunities for MSMEs and student innovators. As Team Automatons, we showcased our in-house developed solutions and gained valuable feedback from industry professionals. Grateful to our mentors and PCCOE for the opportunity to learn, connect, and grow at this prestigious expo.",
-        images: ["/events/image.png", "/events/image copy.png", "/events/image copy 2.png", "/events/image copy 3.png"] // Placeholder slideshow
+        images: ["/events/image.png", "/events/image copy.png", "/events/image copy 2.png", "/events/image copy 3.png"]
     },
     {
         id: "Exhibition - 02",

@@ -17,7 +17,7 @@ export const workshops = [
         title: "Mentoring FTC Workshop",
         subtitle: "Mentoring FTC Workshop",
         description: "The Mentoring FTC Workshop provided hands-on experience with additive manufacturing and rapid prototyping. Participants learned about 3D modeling, printing processes, and material selection to transform designs into physical objects. The workshop encouraged creativity, innovation, and practical understanding of modern manufacturing technologies.",
-        image: " "
+        image: ""
     },
     {
         id: "Workshop - 03",
@@ -28,7 +28,7 @@ export const workshops = [
     },
     {
         id: "Workshop - 04",
-        title: "",
+        title: "BXE Arduino Workshop",
         subtitle: "BXE Arduino Workshop",
         description: "The BXE Arduino Workshop offered a practical introduction to embedded systems and microcontroller-based development. Participants gained hands-on experience with Arduino programming, circuit design, and real-time hardware interfacing. The workshop strengthened foundational concepts while encouraging innovation, problem-solving, and application-oriented learning.",
         image: "/events/image copy 17.png"
@@ -72,17 +72,18 @@ export const workshops = [
 
 const pad = (n) => String(n).padStart(2, '0');
 
-/** A workshop: its photo (or a blueprint plate when there is none), number, heading and write-up. */
+/** A workshop: its photo when there is one, number, heading and write-up. */
 function WorkshopCard({ item, index }) {
     const [failed, setFailed] = useState(false);
     const src = item.image?.trim();
     const label = item.subtitle || item.title;
+    const hasPhoto = Boolean(src) && !failed;
 
     return (
         <article className="group flex h-full flex-col">
-            <div className="relative aspect-[16/10] overflow-hidden rounded-xl border border-line bg-panel">
-                {src && !failed ? (
-                    // eslint-disable-next-line @next/next/no-img-element
+            {hasPhoto && (
+                <div className="relative mb-6 aspect-[16/10] overflow-hidden rounded-xl border border-line bg-panel">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                         src={src}
                         alt={label}
@@ -91,20 +92,15 @@ function WorkshopCard({ item, index }) {
                         onError={() => setFailed(true)}
                         className="h-full w-full object-cover transition-transform duration-1000 ease-out-expo group-hover:scale-[1.04]"
                     />
-                ) : (
-                    <div className="grid-lines flex h-full w-full items-center justify-center">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src="/logo.png" alt="" width={96} height={96} className="h-14 w-auto opacity-20 brightness-0 invert" />
-                    </div>
-                )}
-                <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-void/50 to-transparent" />
-                <span aria-hidden className="corners pointer-events-none absolute inset-3 rounded-lg opacity-60" />
-                <span aria-hidden className="absolute left-4 top-4 rounded-full bg-void/60 px-2 py-0.5 font-mono text-[0.625rem] tracking-[0.18em] text-mute backdrop-blur-sm">
-                    {pad(index + 1)}
-                </span>
-            </div>
+                    <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-void/50 to-transparent" />
+                    <span aria-hidden className="corners pointer-events-none absolute inset-3 rounded-lg opacity-60" />
+                    <span aria-hidden className="absolute left-4 top-4 rounded-full bg-void/60 px-2 py-0.5 font-mono text-[0.625rem] tracking-[0.18em] text-mute backdrop-blur-sm">
+                        {pad(index + 1)}
+                    </span>
+                </div>
+            )}
 
-            <div className="mt-6 flex flex-1 flex-col">
+            <div className="flex flex-1 flex-col">
                 <p className="eyebrow flex items-center gap-3">
                     <span aria-hidden className="h-px w-6 bg-signal-soft/60" />
                     <span className="text-signal-soft">{item.id}</span>

@@ -37,14 +37,14 @@ export function TeamProfileCard({ name, role, companyRole, photo, email, linkedi
     return (
         <article className="group">
             <div className="relative aspect-[4/5] overflow-hidden rounded-xl border border-line bg-panel">
-                {failed ? (
+                {failed || !optimizedPhoto ? (
                     <div className="grid-lines flex h-full w-full items-center justify-center">
                         <span className="font-mono text-2xl tracking-[0.2em] text-dim">{initialsOf(name)}</span>
                     </div>
                 ) : (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                        src={optimizedPhoto || '/team/member.jpg'}
+                        src={optimizedPhoto}
                         alt={displayName}
                         width={500}
                         height={625}
