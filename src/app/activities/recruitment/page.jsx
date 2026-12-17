@@ -6,6 +6,7 @@ import { ArrowRight } from 'lucide-react';
 import { Navbar } from '@/components/ui/navbar';
 import { Footer } from '@/components/ui/footer-section';
 import { PageHero } from '@/components/site/PageHero';
+import { JoinParticles } from '@/components/heroes';
 import { SectionHeading } from '@/components/site/SectionHeading';
 import { Panel } from '@/components/site/Panel';
 import { Reveal } from '@/components/site/Reveal';
@@ -68,9 +69,7 @@ export default function RecruitmentPage() {
                     </>
                 }
                 intro="Our team constantly needs adequate members to keep the research and development work going at a constant pace. Joining the team helps individuals become a better person with time, gain practical knowledge, explore the newest technology, and enjoy this journey as we make robots for a better tomorrow."
-                scene="field"
-                colors={{ background: '#05060a', primary: '#c4b5fd', secondary: '#8b5cf6' }}
-                focus={[0.72, 0.6]}
+                backdrop={<JoinParticles />}
             >
                 <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
                     <a href="#process" className="btn btn-primary">

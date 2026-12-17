@@ -7,3 +7,4 @@ import dynamic from 'next/dynamic';
  * each is a WebGL scene that has nothing to show before then.
  */
 export const MeihuaForest = dynamic(() => import('./MeihuaForest'), { ssr: false });
+export const JoinParticles = dynamic(() => import('./JoinParticles'), { ssr: false });
