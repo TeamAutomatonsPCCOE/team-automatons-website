@@ -106,7 +106,10 @@ export function Footer() {
             <motion.p
                 aria-hidden
                 className="pointer-events-none select-none whitespace-nowrap text-center text-[15.5vw] font-semibold leading-[0.78] tracking-[-0.06em] text-transparent [-webkit-text-stroke:1px_rgb(196_181_253_/_0.28)]"
-                initial={reduced ? false : { opacity: 0, y: 60 }}
+                // Rise from half its own height: a fixed offset can push it
+                // wholly out of the clipped footer on a phone, so it never
+                // comes into view to start.
+                initial={reduced ? false : { opacity: 0, y: '50%' }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
