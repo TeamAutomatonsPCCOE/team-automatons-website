@@ -3,11 +3,12 @@
 import { useRef } from 'react';
 import Link from 'next/link';
 import { motion, useReducedMotion, useScroll, useSpring } from 'motion/react';
-import { ArrowDown, ArrowUpRight, Play } from 'lucide-react';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { Navbar } from '@/components/ui/navbar';
 import { Footer } from '@/components/ui/footer-section';
 import { PageHero } from '@/components/site/PageHero';
-import { MeihuaForest } from '@/components/heroes';
+import { MustikaSanctuary } from '@/components/heroes';
+import { TowerSection } from '@/components/blocks/TowerSection';
 import { SectionHeading } from '@/components/site/SectionHeading';
 import { Panel } from '@/components/site/Panel';
 import { Reveal } from '@/components/site/Reveal';
@@ -15,15 +16,18 @@ import { Reveal } from '@/components/site/Reveal';
 const stages = [
     {
         title: "Stage 1: Solution ideas submission",
-        description: "All teams are required to submit detailed technical documentation which includes the robot's designs and the justifications behind those design choices. The documentation is evaluated out of 100 points."
+        description: "All teams are required to submit detailed technical documentation which includes the robot's designs and the justifications behind those design choices. The documentation is evaluated out of 100 points.",
+        when: "Concept note due 31 Jan 2027 · shortlist 15 Feb",
     },
     {
         title: "Stage 2: Proof of Concept submission",
-        description: "Teams are evaluated based on videos showcasing robots performing the competition tasks according to the rulebook guidelines."
+        description: "Teams are evaluated based on videos showcasing robots performing the competition tasks according to the rulebook guidelines.",
+        when: "Video due 15 May 2027 · shortlist 31 May",
     },
     {
         title: "Stage 3: Finals",
-        description: "Based on the Stage 1 and Stage 2 scores, top 50 teams are selected for the final one-on-one competition at the national host college."
+        description: "Based on the Stage 1 and Stage 2 scores, top 50 teams are selected for the final one-on-one competition at the national host college.",
+        when: "Final event 1–4 July 2027",
     },
 ];
 
@@ -34,7 +38,18 @@ const facts = [
     { label: 'Robots', value: 'Autonomous + manual' },
 ];
 
-const THEME_VIDEO = 'https://youtu.be/HL3Va9hd-0o?si=-0HVNmztbxSeza2V';
+/** ABU Robocon 2027, from its rulebook (V1.1). */
+const robots = [
+    { name: 'TR', role: 'Transporter Robot', control: 'Manual or automatic' },
+    { name: 'BR', role: 'Builder Robot', control: 'Fully automatic' },
+];
+const numbers = [
+    { label: 'Match', value: '3 minutes' },
+    { label: 'Mustika', value: '250 points' },
+    { label: 'Field', value: '11 × 11 m' },
+    { label: 'Both robots', value: '60 kg at most' },
+];
+const THEME_PAGE = 'https://aburobocon2027.id/theme';
 const pad = (n) => String(n).padStart(2, '0');
 /** "Stage 1: Finals" → ["Stage 1", "Finals"]. */
 const splitStage = (title) => {
@@ -108,6 +123,7 @@ function Stage({ stage, index, last }) {
                     <p className="eyebrow text-signal-soft">{label}</p>
                     <h3 className="mt-4 text-2xl font-semibold tracking-tight text-ink md:text-3xl">{name}</h3>
                     <p className="mt-4 max-w-2xl leading-relaxed text-mute">{stage.description}</p>
+                    {stage.when && <p className="mt-6 font-mono text-[0.7rem] uppercase tracking-[0.2em] text-signal-soft/80">{stage.when}</p>}
                 </Panel>
             </Reveal>
         </li>
@@ -138,14 +154,14 @@ export default function RoboconPage() {
                     </>
                 }
                 intro="The Ultimate Playground for Engineering Excellence"
-                backdrop={<MeihuaForest />}
+                backdrop={<MustikaSanctuary />}
             >
                 <div className="mt-10 flex flex-wrap gap-3">
                     <a href="#road" className="btn btn-primary">
                         Road to Victory <ArrowDown className="h-4 w-4" />
                     </a>
                     <a href="#theme" className="btn btn-ghost">
-                        Theme 2026
+                        Theme 2027
                     </a>
                 </div>
             </PageHero>
@@ -188,6 +204,11 @@ export default function RoboconPage() {
                     <div className="lg:col-span-5">
                         <div className="lg:sticky lg:top-32">
                             <SectionHeading index="02" eyebrow="The format" title="Road to Victory" />
+                            <Reveal delay={0.1}>
+                                <p className="mt-8 max-w-md leading-relaxed text-mute">
+                                    DD Robocon India 2027, run by IIT Delhi with Prasar Bharati and STPI, is the national qualifier: its winner represents India at ABU Robocon 2027 in Solo, Indonesia.
+                                </p>
+                            </Reveal>
                             <Reveal delay={0.16}>
                                 <ol className="mt-10 hidden space-y-3 font-mono text-[0.72rem] uppercase tracking-[0.18em] text-dim lg:block">
                                     {stages.map((stage, index) => (
@@ -207,7 +228,7 @@ export default function RoboconPage() {
                 </div>
             </section>
 
-            {/* 03 · Theme 2026 */}
+            {/* 03 · Theme 2027 */}
             <section id="theme" className="relative isolate scroll-mt-20 overflow-hidden border-t border-line py-24 md:py-32">
                 <div
                     aria-hidden
@@ -215,41 +236,59 @@ export default function RoboconPage() {
                 />
                 <div className="mx-auto grid max-w-7xl gap-14 px-6 md:px-10 lg:grid-cols-12 lg:items-center lg:gap-20">
                     <Reveal className="lg:col-span-6">
-                        <Photo src="/achievements/robocon-2026.jpg" alt="Robocon 2026 Kung Fu Quest" caption="Kung Fu Quest" meta="ABU Robocon 2026" className="aspect-[4/3]" />
+                        <figure>
+                            <div className="relative overflow-hidden rounded-xl border border-line bg-panel p-5 md:p-8">
+                                <TowerSection />
+                                <span aria-hidden className="corners pointer-events-none absolute inset-3 rounded-lg opacity-70" />
+                            </div>
+                            <figcaption className="mt-4 flex items-center justify-between gap-4 font-mono text-[0.68rem] uppercase tracking-[0.2em] text-dim">
+                                <span>Section through the field · mm</span>
+                                <span>Rulebook V1.1</span>
+                            </figcaption>
+                        </figure>
                     </Reveal>
 
                     <div className="lg:col-span-6">
-                        <SectionHeading index="03" eyebrow="Theme 2026" title="Kung Fu Quest" />
+                        <SectionHeading index="03" eyebrow="Theme 2027" title="The Pursuit of Mustika Nusantara" />
                         <Reveal delay={0.1}>
                             <p className="mt-10 text-lg leading-relaxed text-ink/90">
-                                The theme for ABU Robocon 2026, hosted in Hong Kong, is &quot;Kung Fu Quest,&quot; merging martial arts with robotics. Teams use two robots (manual R1 and autonomous R2) to assemble weapons, collect sacred Kung Fu Scrolls in the Meihua Forest, and play a strategic Tic-Tac-Toe game to become a &quot;Kung Fu Master&quot;.
+                                The theme for ABU Robocon 2027, hosted in Solo, Indonesia, is “The Pursuit of Mustika Nusantara”, merging Indonesian culture with robotics. Its legend tells of ancient engineers whose temple circuits formed an energy grid across the archipelago, crowned by the Mustika, a radiant artifact. Teams must rebuild that sacred architecture and bring the grid back to life.
                             </p>
                         </Reveal>
                         <Reveal delay={0.16}>
                             <p className="mt-6 text-lg leading-relaxed text-mute">
-                                The competition emphasizes discipline, strategy, and teamwork, inspired by Kung Fu philosophy and training.
+                                In a three-minute match, the Transporter Robot gathers Earth Blocks and Sky Blocks on the ground and hands them over at the Transfer Area. The fully automatic Builder Robot stacks two Earth Blocks and a Sky Block into towers on Level 1 and Level 2. Once a team has two Complete Towers standing, one of them in a shared area, it may carry the Mustika up to the Central Pillar.
                             </p>
                         </Reveal>
                         <Reveal delay={0.22}>
                             <dl className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line">
-                                <div className="bg-void p-5 md:p-6">
-                                    <dt className="eyebrow text-signal-soft">R1</dt>
-                                    <dd className="mt-3 font-medium tracking-tight text-ink">Manual</dd>
-                                </div>
-                                <div className="bg-void p-5 md:p-6">
-                                    <dt className="eyebrow text-signal-soft">R2</dt>
-                                    <dd className="mt-3 font-medium tracking-tight text-ink">Autonomous</dd>
-                                </div>
+                                {robots.map((robot) => (
+                                    <div key={robot.name} className="bg-void p-5 md:p-6">
+                                        <dt className="eyebrow text-signal-soft">{robot.name}</dt>
+                                        <dd className="mt-3 font-medium tracking-tight text-ink">{robot.role}</dd>
+                                        <dd className="mt-1 text-sm text-mute">{robot.control}</dd>
+                                    </div>
+                                ))}
                             </dl>
                         </Reveal>
-                        <Reveal delay={0.28}>
+                        <Reveal delay={0.26}>
+                            <dl className="mt-px grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-4">
+                                {numbers.map((item) => (
+                                    <div key={item.label} className="bg-void p-5">
+                                        <dt className="eyebrow">{item.label}</dt>
+                                        <dd className="mt-2 font-medium tracking-tight text-ink">{item.value}</dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        </Reveal>
+                        <Reveal delay={0.3}>
                             <div className="mt-10 flex flex-wrap items-center gap-3">
-                                <a href={THEME_VIDEO} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
-                                    <Play className="h-4 w-4" /> Watch Theme Video
+                                <a href={THEME_PAGE} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+                                    Theme &amp; rules <ArrowUpRight className="h-4 w-4" />
                                 </a>
                                 <span className="inline-flex items-center gap-2.5 rounded-full border border-line-strong px-4 py-2.5 font-mono text-[0.7rem] uppercase tracking-[0.2em] text-mute">
                                     <span aria-hidden className="inline-block h-1.5 w-1.5 rounded-full bg-signal animate-signal" />
-                                    Hong Kong, China
+                                    Solo, Indonesia · 29 Aug 2027
                                 </span>
                             </div>
                         </Reveal>
