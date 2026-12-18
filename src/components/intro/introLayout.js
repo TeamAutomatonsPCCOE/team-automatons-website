@@ -27,10 +27,8 @@ export const FRAME = { width: 1920, height: 1080 };
 
 /** Where the type sits in the film's frame, in its pixels. */
 export const LAYOUT = {
-    /** The mark: logo.png's top rows (see teamMark.js), stretched to this box. */
-    mark: { left: 825.5, top: 401, width: 403, height: 252 },
-    /** The name under it, set from its left edge. */
-    word: { text: 'ARC', left: 825, capTop: 652, capHeight: 40, width: 124 },
+    /** The ARC logo (arc-logo.png, 1200 by 461), centred over the tagline. */
+    mark: { left: 657, top: 456, width: 600, height: 230.5 },
     /** The tagline, centred, in condensed capitals leaning forward. */
     tagline: {
         text: '"RISING TO THE CHALLENGE, RAISED BY DREAMS."',

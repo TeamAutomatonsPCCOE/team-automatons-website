@@ -17,8 +17,9 @@ const BACKGROUND = '#05060a';
 const INK = [232, 228, 248];
 const TILE = { width: 0.92, height: 0.57 };
 const TEXTURE = { width: 416, height: 256, radius: 26, pad: 46 };
-/** Rows of logo.png that hold the mark, above the wordmark. */
-const MARK_ROWS = 74;
+/** The ARC logo at the centre: its width over its height (arc-logo.png, 1200 by 461). */
+const MARK_ASPECT = 1200 / 461;
+const MARK_WIDTH = 2.5;
 
 const loadImage = (src) =>
     new Promise((resolve, reject) => {
@@ -102,8 +103,8 @@ async function buildTextures(logos) {
     const back = tileTexture(null);
     let mark = null;
     try {
-        const image = await loadImage('/logo.png');
-        const canvas = silhouette(image, 512, 512 * (MARK_ROWS / image.naturalWidth), false, MARK_ROWS);
+        const image = await loadImage('/arc-logo.png');
+        const canvas = silhouette(image, 768, Math.round(768 / MARK_ASPECT), true);
         mark = new CanvasTexture(canvas);
         mark.colorSpace = SRGBColorSpace;
     } catch {
@@ -214,7 +215,7 @@ function Ring({ logos, reduced }) {
                 {textures.mark && (
                     <Billboard>
                         <mesh>
-                            <planeGeometry args={[2.1, 2.1 * (MARK_ROWS / 115)]} />
+                            <planeGeometry args={[MARK_WIDTH, MARK_WIDTH / MARK_ASPECT]} />
                             <meshBasicMaterial map={textures.mark} transparent toneMapped={false} color="#c4b5fd" />
                         </mesh>
                     </Billboard>

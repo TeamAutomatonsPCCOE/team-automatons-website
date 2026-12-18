@@ -46,7 +46,7 @@ export function Footer() {
                     <div>
                         <div className="flex items-center gap-3">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src="/logo.png" alt="Team ARC Logo" className="h-10 w-auto brightness-0 invert" />
+                            <img src="/arc-logo.png" alt="Team ARC Logo" className="h-10 w-auto brightness-0 invert" />
                             <span className="text-xl font-semibold tracking-tight">Team ARC</span>
                         </div>
                         <p className="mt-6 max-w-sm text-2xl font-medium leading-snug tracking-tight text-ink/90">

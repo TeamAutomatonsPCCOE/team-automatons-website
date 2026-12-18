@@ -22,6 +22,7 @@ export const viewport = {
 export const metadata = {
   title: "Team ARC | PCCOE",
   description: "We are Team ARC, the robotics research and development team of Pimpri Chinchwad College of Engineering, Pune, India. Our team is run by undergraduate students who are passionate about robotics.",
+  // The favicon keeps the earlier mark: the wide ARC logo is unreadable that small.
   icons: {
     icon: '/logo.png',
     shortcut: '/logo.png',
@@ -34,9 +35,9 @@ export const metadata = {
     siteName: 'Team ARC',
     images: [
       {
-        url: '/logo.png',
-        width: 800,
-        height: 600,
+        url: '/arc-logo-square.png',
+        width: 1024,
+        height: 1024,
         alt: 'Team ARC Logo',
       },
     ],

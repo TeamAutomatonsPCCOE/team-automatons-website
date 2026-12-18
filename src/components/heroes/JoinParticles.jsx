@@ -4,23 +4,23 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useReducedMotion } from 'motion/react';
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, Plane, Raycaster, Vector2, Vector3 } from 'three';
-import { loadTeamLogo, sampleMark } from '@/components/scene/teamMark';
+import { loadArcLogo, sampleMark } from '@/components/scene/teamMark';
 import { HeroCanvas, ViewShift, seeded, usePointer } from './HeroCanvas';
 
 /*
  * Joining the team: points of light drift in from every side and settle into
- * the Team ARC mark. The cursor parts them as it passes; they close
+ * the ARC logo. The cursor parts them as it passes; they close
  * again behind it.
  */
 
 const BACKGROUND = '#05060a';
 const COUNT = 7000;
 /** The mark's width in scene units. */
-const WIDTH = 5.6;
+const WIDTH = 4.9;
 
 /** Points inside the mark, in scene units, centred on the origin. */
 async function sampleTargets() {
-    const image = await loadTeamLogo();
+    const image = await loadArcLogo();
     return sampleMark(image, { count: COUNT, width: WIDTH, random: seeded(11) });
 }
 

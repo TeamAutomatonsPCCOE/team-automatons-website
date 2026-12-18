@@ -1,31 +1,39 @@
 /*
- * The Team ARC mark, read from logo.png: its top rows hold the mark,
- * the rows under them a wordmark too small to draw from.
+ * The team's marks, for the scenes that draw them. arc-logo.png is the ARC
+ * logo, white on transparent, drawn whole. logo.png is the earlier
+ * Automatons logo, kept where the wide ARC logo will not fit: its top rows
+ * hold the mark, the rows under them a wordmark too small to draw from.
  */
 
+export const ARC_LOGO_SRC = '/arc-logo.png';
 export const LOGO_SRC = '/logo.png';
 export const MARK_ROWS = 74;
 
-let logo = null;
+const loaded = new Map();
 
-/** logo.png, loaded once for every scene that draws the mark. */
-export function loadTeamLogo() {
-    if (!logo) {
-        logo = new Promise((resolve, reject) => {
+/** A logo, loaded once for every scene that draws it. */
+function loadLogo(src) {
+    if (!loaded.has(src)) {
+        const promise = new Promise((resolve, reject) => {
             const image = new Image();
             image.onload = () => resolve(image);
             image.onerror = reject;
-            image.src = LOGO_SRC;
+            image.src = src;
         });
-        logo.catch(() => {
-            logo = null;
-        });
+        promise.catch(() => loaded.delete(src));
+        loaded.set(src, promise);
     }
-    return logo;
+    return loaded.get(src);
 }
 
+export const loadArcLogo = () => loadLogo(ARC_LOGO_SRC);
+export const loadTeamLogo = () => loadLogo(LOGO_SRC);
+
+/** The rows of `image` that hold its mark: the top of logo.png, all of any other. */
+const markRows = (image) => (new URL(image.src).pathname === LOGO_SRC ? MARK_ROWS : image.naturalHeight);
+
 /** The mark's width over its height. */
-export const markAspect = (image) => image.naturalWidth / MARK_ROWS;
+export const markAspect = (image) => image.naturalWidth / markRows(image);
 
 /**
  * `count` points inside the mark, `width` units wide, centred on the origin
@@ -34,7 +42,7 @@ export const markAspect = (image) => image.naturalWidth / MARK_ROWS;
 export function sampleMark(image, { count, width, depth = 0.25, random }) {
     const scale = 5;
     const w = image.naturalWidth * scale;
-    const h = MARK_ROWS * scale;
+    const h = markRows(image) * scale;
     const canvas = document.createElement('canvas');
     canvas.width = w;
     canvas.height = h;
@@ -65,8 +73,8 @@ const smoothstep = (edge0, edge1, x) => {
 };
 
 /**
- * The mark in white, `width` pixels wide and sharp-edged. logo.png is small,
- * so the mark is enlarged smoothly and its soft edge cut again.
+ * The mark in white, `width` pixels wide and sharp-edged. A small logo is
+ * enlarged smoothly and its soft edge cut again.
  */
 export function crispMark(image, width) {
     const height = Math.round(width / markAspect(image));
@@ -76,7 +84,7 @@ export function crispMark(image, width) {
     const context = canvas.getContext('2d', { willReadFrequently: true });
     context.imageSmoothingEnabled = true;
     context.imageSmoothingQuality = 'high';
-    context.drawImage(image, 0, 0, image.naturalWidth, MARK_ROWS, 0, 0, width, height);
+    context.drawImage(image, 0, 0, image.naturalWidth, markRows(image), 0, 0, width, height);
     const pixels = context.getImageData(0, 0, width, height);
     const { data } = pixels;
     for (let i = 0; i < data.length; i += 4) {

@@ -934,10 +934,10 @@ class InfiniteGridMenu {
     }
 }
 
-/** What the sphere shows if it is given no photos: the team's mark. */
+/** What the sphere shows if it is given no photos: the team's logo. */
 const defaultItems = [
     {
-        image: '/logo.png',
+        image: '/arc-logo-square.png',
         title: 'Team ARC',
         description: ''
     }

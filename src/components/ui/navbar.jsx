@@ -75,7 +75,7 @@ export function Navbar() {
                 <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-6 md:h-20 md:px-10">
                     <Link href="/" className="group flex items-center gap-3" onClick={() => setIsMenuOpen(false)}>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src="/logo.png" alt="Team ARC Logo" className="h-8 w-auto brightness-0 invert md:h-9" />
+                        <img src="/arc-logo.png" alt="Team ARC Logo" className="h-8 w-auto brightness-0 invert md:h-9" />
                         <span className="hidden font-mono text-[0.7rem] uppercase leading-tight tracking-[0.22em] text-mute transition-colors group-hover:text-ink sm:block">
                             Team
                             <br />

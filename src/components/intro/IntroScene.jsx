@@ -3,19 +3,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { CanvasTexture, Vector2, Vector4 } from 'three';
-import { crispMark, loadTeamLogo } from '@/components/scene/teamMark';
-import { taglineFont, wordFont } from './introFonts';
+import { crispMark, loadArcLogo } from '@/components/scene/teamMark';
+import { taglineFont } from './introFonts';
 import { FRAME, INTRO_TIMING as T, LAYOUT } from './introLayout';
 
 /*
  * The team's intro film, drawn live instead of played: under a grey stage
  * light, a knot of electric-blue smoke flares at the left and rolls across
- * the frame; the mark and its wordmark burn through it, and a band of smoke
+ * the frame; the ARC logo burns through it, and a band of smoke
  * lights the tagline from the middle outwards.
  *
  * Everything is one full-screen shader. The smoke follows the path measured
  * from the film (its centre and spread, every 0.15 s); the type is drawn
- * once into a texture, the mark in red and the tagline in green, so each
+ * once into a texture, the logo in red and the tagline in green, so each
  * can be revealed on its own.
  */
 
@@ -128,10 +128,10 @@ function setLine(context, text, left, baseline, spacing, lean = 0) {
 }
 
 /**
- * The type, laid out as in the film: the mark and wordmark in the red
+ * The type, laid out as in the film: the logo in the red
  * channel, the tagline in the green, on black.
  */
-function drawType(image, wordFamily, taglineFamily) {
+function drawType(image, taglineFamily) {
     const canvas = document.createElement('canvas');
     canvas.width = TYPE_BOX.width * TYPE_SCALE;
     canvas.height = TYPE_BOX.height * TYPE_SCALE;
@@ -141,17 +141,13 @@ function drawType(image, wordFamily, taglineFamily) {
     context.globalCompositeOperation = 'lighter';
     context.setTransform(TYPE_SCALE, 0, 0, TYPE_SCALE, -TYPE_BOX.left * TYPE_SCALE, -TYPE_BOX.top * TYPE_SCALE);
 
-    const { mark, word, tagline } = LAYOUT;
+    const { mark, tagline } = LAYOUT;
     const markInk = crispMark(image, Math.round(mark.width * TYPE_SCALE));
     const tint = markInk.getContext('2d');
     tint.globalCompositeOperation = 'source-in';
     tint.fillStyle = '#f00';
     tint.fillRect(0, 0, markInk.width, markInk.height);
     context.drawImage(markInk, mark.left, mark.top, mark.width, mark.height);
-
-    context.fillStyle = '#f00';
-    const wordSpacing = fitLine(context, word.text, wordFamily, word.capHeight, word.width);
-    setLine(context, word.text, word.left, word.capTop + word.capHeight, wordSpacing);
 
     context.fillStyle = '#0f0';
     const tagSpacing = fitLine(context, tagline.text, taglineFamily, tagline.capHeight, tagline.width);
@@ -339,12 +335,12 @@ const fragmentShader = /* glsl */ `
     if (uv.x > -0.05 && uv.x < 1.05 && uv.y > -0.05 && uv.y < 1.05) {
       float grain = 0.5 + 0.5 * fbm3(n * 16.0 + vec2(0.0, t * 0.4));
 
-      // The mark and wordmark: warped by the smoke at first, burning in from the left.
+      // The logo: warped by the smoke at first, burning in from the left.
       float unsettled = 1.0 - uMark;
       vec2 wobble = vec2(fbm3(n * 7.0 + vec2(t * 0.9, 0.0)), fbm3(n * 7.0 + vec2(5.2, -t * 0.9)));
       vec2 markUv = uv + wobble * unsettled * unsettled * vec2(18.0, 12.0) / uTypeBox.zw;
       float markInk = texture2D(uType, markUv).r;
-      float ripe = uMark * 1.9 - (film.x - 825.0) / 400.0 * 0.55 - grain * 0.6;
+      float ripe = uMark * 1.9 - (film.x - ${LAYOUT.mark.left.toFixed(1)}) / ${LAYOUT.mark.width.toFixed(1)} * 0.55 - grain * 0.6;
       vec3 markColour = mix(blue * 1.6 + 0.25, vec3(1.0), smoothstep(0.12, 0.45, ripe));
       col = mix(col, markColour, markInk * smoothstep(0.0, 0.18, ripe));
 
@@ -465,9 +461,9 @@ export default function IntroScene({ reduced = false, onReady }) {
 
     useEffect(() => {
         let cancelled = false;
-        Promise.all([loadTeamLogo(), loadFace(wordFont), loadFace(taglineFont)])
-            .then(([image, wordFamily, taglineFamily]) => {
-                if (!cancelled) setType(drawType(image, wordFamily, taglineFamily));
+        Promise.all([loadArcLogo(), loadFace(taglineFont)])
+            .then(([image, taglineFamily]) => {
+                if (!cancelled) setType(drawType(image, taglineFamily));
             })
             .catch(() => {});
         return () => {

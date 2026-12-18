@@ -31,7 +31,7 @@ function GroupPhoto({ src, year }) {
             {failed ? (
                 <div className="grid-lines flex h-full w-full items-center justify-center">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/logo.png" alt="" width={96} height={96} className="h-16 w-auto opacity-20 brightness-0 invert" />
+                    <img src="/arc-logo.png" alt="" width={1200} height={461} className="h-16 w-auto opacity-20 brightness-0 invert" />
                 </div>
             ) : (
                 // eslint-disable-next-line @next/next/no-img-element
