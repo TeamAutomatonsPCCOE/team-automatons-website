@@ -44,7 +44,7 @@ export function RoverHero() {
     }, []);
 
     return (
-        <section ref={section} className="relative h-[230vh] bg-void" aria-label="Team Automatons">
+        <section ref={section} className="relative h-[230vh] bg-void" aria-label="Team ARC">
             <Navbar />
             <div className="sticky top-0 h-svh overflow-hidden">
                 <div className="absolute inset-0">
@@ -68,7 +68,7 @@ export function RoverHero() {
                         Robotics R&amp;D · PCCOE, Pune
                     </motion.p>
                     <h1 className="display mt-6 text-[clamp(3.2rem,8.6vw,8.5rem)] text-ink">
-                        {['Team', 'Automatons'].map((word, index) => (
+                        {['Team', 'ARC'].map((word, index) => (
                             <span key={word} className="block overflow-hidden pb-[0.06em]">
                                 <motion.span
                                     className={`block ${index === 1 ? 'bg-gradient-to-r from-ink via-signal-soft to-signal bg-clip-text text-transparent' : ''}`}

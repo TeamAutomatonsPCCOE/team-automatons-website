@@ -79,7 +79,7 @@ function IntroOverlay() {
             className="site-intro"
             role="dialog"
             aria-modal="true"
-            aria-label="Team Automatons"
+            aria-label="Team ARC"
             data-lenis-prevent
             data-started={started || undefined}
             data-leaving={leaving || undefined}

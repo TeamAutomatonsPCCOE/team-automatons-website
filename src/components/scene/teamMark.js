@@ -1,5 +1,5 @@
 /*
- * The Team Automatons mark, read from logo.png: its top rows hold the mark,
+ * The Team ARC mark, read from logo.png: its top rows hold the mark,
  * the rows under them a wordmark too small to draw from.
  */
 

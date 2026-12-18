@@ -29,8 +29,8 @@ export const FRAME = { width: 1920, height: 1080 };
 export const LAYOUT = {
     /** The mark: logo.png's top rows (see teamMark.js), stretched to this box. */
     mark: { left: 825.5, top: 401, width: 403, height: 252 },
-    /** "AUTOMATONS" under it, set from its left edge. */
-    word: { text: 'AUTOMATONS', left: 825, capTop: 652, capHeight: 27, width: 266 },
+    /** The name under it, set from its left edge. */
+    word: { text: 'ARC', left: 825, capTop: 652, capHeight: 40, width: 124 },
     /** The tagline, centred, in condensed capitals leaning forward. */
     tagline: {
         text: '"RISING TO THE CHALLENGE, RAISED BY DREAMS."',

@@ -155,7 +155,7 @@ export default function SponsorsPage() {
                         Backed by <span className="text-signal-soft">our partners</span>
                     </>
                 }
-                intro="The companies and institutions that support Team Automatons, tier by tier."
+                intro="The companies and institutions that support Team ARC, tier by tier."
                 backdrop={<SponsorRing logos={RING_LOGOS} />}
             >
                 <div className="mt-10">

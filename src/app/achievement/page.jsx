@@ -58,7 +58,7 @@ export default function AchievementPage() {
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img
                                     src="/achievements/robocon-team.jpg"
-                                    alt="Team Automatons"
+                                    alt="Team ARC"
                                     width={1024}
                                     height={559}
                                     fetchPriority="high"
@@ -67,7 +67,7 @@ export default function AchievementPage() {
                                 <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-void/75 via-transparent to-transparent" />
                                 <span aria-hidden className="corners pointer-events-none absolute inset-3 rounded-xl opacity-70" />
                                 <figcaption className="absolute inset-x-5 bottom-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 font-mono text-[0.6875rem] uppercase tracking-[0.22em] text-ink/85 md:inset-x-7 md:bottom-6">
-                                    <span>Team Automatons</span>
+                                    <span>Team ARC</span>
                                     <span className="text-signal-soft">AIR 2 · Robocon 2024</span>
                                 </figcaption>
                             </figure>

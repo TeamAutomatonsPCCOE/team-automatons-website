@@ -37,7 +37,7 @@ function GroupPhoto({ src, year }) {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                     src={getCloudinaryUrl(src, 'w_1920')}
-                    alt={`Team Automatons ${year}`}
+                    alt={`Team ARC ${year}`}
                     width={1920}
                     height={1080}
                     loading="lazy"

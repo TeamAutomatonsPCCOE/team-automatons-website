@@ -68,7 +68,7 @@ function Slideshow() {
                 <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-void/80 to-transparent" />
                 <span aria-hidden className="corners pointer-events-none absolute inset-3 rounded-lg opacity-70" />
                 <div className="absolute inset-x-5 bottom-4 flex items-end justify-between font-mono text-[0.68rem] uppercase tracking-[0.2em] text-ink/80">
-                    <span>IRC 2025 · Team Automatons</span>
+                    <span>IRC 2025 · Team ARC</span>
                     <span aria-live="polite">
                         <span className="text-ink">{pad(index + 1)}</span>
                         <span className="text-ink/45"> / {pad(IMAGES.length)}</span>
@@ -121,7 +121,7 @@ export function OurExperienceSection() {
                     <div className="space-y-7 lg:col-span-5">
                         <Reveal>
                             <p className="text-xl leading-relaxed text-ink">
-                                Team Automatons boldly entered the International Rover Challenge (IRC) 2025, ready to test our rover on tough terrain that resembled Martian conditions, with sandy dunes and rocky craters. We faced teams from around the world in this prestigious space robotics competition, where participants worked to build advanced machines capable of planetary tasks such as sample handling and obstacle navigation.
+                                Team ARC boldly entered the International Rover Challenge (IRC) 2025, ready to test our rover on tough terrain that resembled Martian conditions, with sandy dunes and rocky craters. We faced teams from around the world in this prestigious space robotics competition, where participants worked to build advanced machines capable of planetary tasks such as sample handling and obstacle navigation.
                             </p>
                         </Reveal>
                         <Reveal delay={0.06}>
@@ -138,7 +138,7 @@ export function OurExperienceSection() {
                         <Reveal delay={0.1}>
                             <p className="text-lg leading-relaxed text-mute">
                                 By collaborating across mechanical, electronics, and software domains, we learned the importance of resilience, coordination, and problem-solving under pressure. These experiences not only improved our technical capabilities but also reinforced our unity as a team.
-                                With valuable insights gained in autonomous navigation and real-world testing, we now look ahead to IRC 2026 with renewed confidence. Equipped with experience and determination, Team Automatons is committed to returning with a more capable rover and a stronger competitive edge, aiming for the top position.
+                                With valuable insights gained in autonomous navigation and real-world testing, we now look ahead to IRC 2026 with renewed confidence. Equipped with experience and determination, Team ARC is committed to returning with a more capable rover and a stronger competitive edge, aiming for the top position.
                             </p>
                         </Reveal>
                         <Reveal delay={0.12}>

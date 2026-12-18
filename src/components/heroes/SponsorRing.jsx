@@ -9,7 +9,7 @@ import { HeroCanvas, ViewShift, clamp01, easeOutCubic, usePointer } from './Hero
 
 /*
  * Backed by our partners: every sponsor's logo on a glass tile, in one slow
- * ring around the Team Automatons mark. The logos are drawn as light
+ * ring around the Team ARC mark. The logos are drawn as light
  * silhouettes, so the ring sits as well behind the headline as beside it.
  */
 

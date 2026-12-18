@@ -16,7 +16,7 @@ const images = [
 ];
 
 const statement =
-    'We are Team Automatons, the robotics research and development team of Pimpri Chinchwad College of Engineering, Pune, India. Our team is run by undergraduate students coming from different disciplines of Engineering. Our team participates in International Robotics Competition ABU ROBOCON and International Rover Challenge (IRC) annually, apart from this we conduct various workshops for students to help them explore the field of robotics.';
+    'We are Team ARC, the robotics research and development team of Pimpri Chinchwad College of Engineering, Pune, India. Our team is run by undergraduate students coming from different disciplines of Engineering. Our team participates in International Robotics Competition ABU ROBOCON and International Rover Challenge (IRC) annually, apart from this we conduct various workshops for students to help them explore the field of robotics.';
 
 /** The three things the statement names, as ways into the rest of the site. */
 const tracks = [
@@ -88,7 +88,7 @@ function Reel() {
                     <motion.img
                         key={images[index]}
                         src={images[index]}
-                        alt={`Team Automatons, photo ${index + 1} of ${images.length}`}
+                        alt={`Team ARC, photo ${index + 1} of ${images.length}`}
                         className="absolute inset-0 h-full w-full object-cover"
                         initial={{ opacity: 0, scale: reduced ? 1 : 1.06 }}
                         animate={{ opacity: 1, scale: reduced ? 1 : 1.0 }}
@@ -99,7 +99,7 @@ function Reel() {
                 <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-void/70 via-transparent to-transparent" />
                 <span aria-hidden className="corners pointer-events-none absolute inset-3 rounded-xl opacity-70" />
                 <div className="absolute inset-x-5 bottom-4 flex items-end justify-between font-mono text-[0.68rem] uppercase tracking-[0.2em] text-ink/80">
-                    <span>Team Automatons · PCCOE</span>
+                    <span>Team ARC · PCCOE</span>
                     <span>
                         <span className="text-ink">{String(index + 1).padStart(2, '0')}</span>
                         <span className="text-ink/45"> / {String(images.length).padStart(2, '0')}</span>

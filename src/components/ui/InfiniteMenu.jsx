@@ -938,7 +938,7 @@ class InfiniteGridMenu {
 const defaultItems = [
     {
         image: '/logo.png',
-        title: 'Team Automatons',
+        title: 'Team ARC',
         description: ''
     }
 ];

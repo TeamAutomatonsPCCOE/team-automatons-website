@@ -13,7 +13,7 @@ const items = [
     },
     {
         image: '/gallery/img2.png',
-        title: 'Team Automatons 2019',
+        title: 'Team ARC 2019',
         description: 'Working together to solve complex engineering challenges.'
     },
     {
@@ -28,7 +28,7 @@ const items = [
     },
     {
         image: '/gallery/img5.jpg',
-        title: 'Team Automatons 2023',
+        title: 'Team ARC 2023',
         description: 'Working together to solve complex engineering challenges.'
     },
     {
@@ -39,17 +39,17 @@ const items = [
     {
         image: '/gallery/_MG_8458.JPG',
         title: 'Robocon 2018',
-        description: 'Team Automatons in Robocon 2018.'
+        description: 'Team ARC in Robocon 2018.'
     },
     {
         image: '/gallery/2015.jpg',
         title: 'Robocon 2015',
-        description: 'Team Automatons in Robocon 2015.'
+        description: 'Team ARC in Robocon 2015.'
     },
     {
         image: '/gallery/2017_bot.jpg',
         title: 'Robocon 2017',
-        description: 'Team Automatons in Robocon 2017.'
+        description: 'Team ARC in Robocon 2017.'
     },
     {
         image: '/gallery/2024_r1_cropped.jpg',
@@ -79,17 +79,17 @@ const items = [
     {
         image: '/gallery/evening lawn mr2.jpg',
         title: 'Robocon 2024',
-        description: 'Team Automatons in Robocon 2024.'
+        description: 'Team ARC in Robocon 2024.'
     },
     {
         image: '/gallery/IMG_8020.JPG',
         title: 'Robocon 2018',
-        description: 'Team Automatons in Robocon 2018.'
+        description: 'Team ARC in Robocon 2018.'
     },
     {
         image: '/gallery/IMG_20190615_101605__01.jpg',
         title: 'Robocon 2018',
-        description: 'Team Automatons in Robocon 2018.'
+        description: 'Team ARC in Robocon 2018.'
     },
     {
         image: '/gallery/InShot_20191225_121508119.jpg',
@@ -99,17 +99,17 @@ const items = [
     {
         image: '/gallery/MR1 2.jpg',
         title: 'Robocon 2019',
-        description: 'Team Automatons in Robocon 2019.'
+        description: 'Team ARC in Robocon 2019.'
     },
     {
         image: '/gallery/MR1 3.jpg',
         title: 'Robocon 2019',
-        description: 'Team Automatons in Robocon 2019.'
+        description: 'Team ARC in Robocon 2019.'
     },
     {
         image: '/gallery/MR2 1.jpg',
         title: 'Robocon 2019',
-        description: 'Team Automatons in Robocon 2019.'
+        description: 'Team ARC in Robocon 2019.'
     },
     {
         image: '/gallery/MR2 2.jpg',
@@ -134,22 +134,22 @@ const items = [
     {
         image: '/gallery/IRC 25 Day1 [DoPy] 18.jpg',
         title: 'IRC 2025',
-        description: 'Team Automatons in IRC 2025.'
+        description: 'Team ARC in IRC 2025.'
     },
     {
         image: '/gallery/ROBOCON 2017 bot1.JPG',
         title: 'Robocon 2017',
-        description: 'Team Automatons in Robocon 2017.'
+        description: 'Team ARC in Robocon 2017.'
     },
     {
         image: '/gallery/image.png',
         title: 'Robocon 2025',
-        description: 'Team Automatons in Robocon 2025.'
+        description: 'Team ARC in Robocon 2025.'
     },
     {
         image: '/gallery/image copy.png',
         title: 'Robocon 2025',
-        description: 'Team Automatons in Robocon 2025.'
+        description: 'Team ARC in Robocon 2025.'
     },
     {
         image: '/gallery/IRC 25 Day1 [DoPy] 21.jpg',
@@ -174,7 +174,7 @@ const items = [
     {
         image: '/gallery/IRC 25 Day2 [DoPy] 4.jpg',
         title: 'IRC 2025',
-        description: 'Team Automatons in IRC 2025.'
+        description: 'Team ARC in IRC 2025.'
     }
 ];
 

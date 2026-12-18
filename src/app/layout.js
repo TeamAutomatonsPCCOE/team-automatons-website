@@ -20,24 +20,24 @@ export const viewport = {
 };
 
 export const metadata = {
-  title: "Team Automatons | PCCOE",
-  description: "We are Team Automatons, the robotics research and development team of Pimpri Chinchwad College of Engineering, Pune, India. Our team is run by undergraduate students who are passionate about robotics.",
+  title: "Team ARC | PCCOE",
+  description: "We are Team ARC, the robotics research and development team of Pimpri Chinchwad College of Engineering, Pune, India. Our team is run by undergraduate students who are passionate about robotics.",
   icons: {
     icon: '/logo.png',
     shortcut: '/logo.png',
     apple: '/logo.png',
   },
   openGraph: {
-    title: "Team Automatons | PCCOE",
-    description: "We are Team Automatons, the robotics research and development team of Pimpri Chinchwad College of Engineering, Pune, India.",
+    title: "Team ARC | PCCOE",
+    description: "We are Team ARC, the robotics research and development team of Pimpri Chinchwad College of Engineering, Pune, India.",
     url: 'https://teamautomatons.in',
-    siteName: 'Team Automatons',
+    siteName: 'Team ARC',
     images: [
       {
         url: '/logo.png',
         width: 800,
         height: 600,
-        alt: 'Team Automatons Logo',
+        alt: 'Team ARC Logo',
       },
     ],
     locale: 'en_US',

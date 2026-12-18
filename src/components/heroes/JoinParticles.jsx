@@ -9,7 +9,7 @@ import { HeroCanvas, ViewShift, seeded, usePointer } from './HeroCanvas';
 
 /*
  * Joining the team: points of light drift in from every side and settle into
- * the Team Automatons mark. The cursor parts them as it passes; they close
+ * the Team ARC mark. The cursor parts them as it passes; they close
  * again behind it.
  */
 

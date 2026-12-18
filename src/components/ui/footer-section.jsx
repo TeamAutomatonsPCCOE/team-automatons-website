@@ -46,8 +46,8 @@ export function Footer() {
                     <div>
                         <div className="flex items-center gap-3">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src="/logo.png" alt="Team Automatons Logo" className="h-10 w-auto brightness-0 invert" />
-                            <span className="text-xl font-semibold tracking-tight">Team Automatons</span>
+                            <img src="/logo.png" alt="Team ARC Logo" className="h-10 w-auto brightness-0 invert" />
+                            <span className="text-xl font-semibold tracking-tight">Team ARC</span>
                         </div>
                         <p className="mt-6 max-w-sm text-2xl font-medium leading-snug tracking-tight text-ink/90">
                             Rising to the challenge raised by dreams.
@@ -92,7 +92,7 @@ export function Footer() {
                 </div>
 
                 <div className="mt-20 flex flex-col justify-between gap-4 border-t border-line py-6 text-sm text-dim sm:flex-row">
-                    <p>© {new Date().getFullYear()} Team Automatons. All rights reserved.</p>
+                    <p>© {new Date().getFullYear()} Team ARC. All rights reserved.</p>
                     <button
                         type="button"
                         onClick={() => window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })}
@@ -106,7 +106,7 @@ export function Footer() {
             {/* The name, set across the full width as a sign-off. */}
             <motion.p
                 aria-hidden
-                className="pointer-events-none select-none whitespace-nowrap text-center text-[15.5vw] font-semibold leading-[0.78] tracking-[-0.06em] text-transparent [-webkit-text-stroke:1px_rgb(196_181_253_/_0.28)]"
+                className="pointer-events-none select-none whitespace-nowrap text-center text-[19.5vw] font-semibold leading-[0.78] tracking-[-0.06em] text-transparent [-webkit-text-stroke:1px_rgb(196_181_253_/_0.28)]"
                 // Rise from half its own height: a fixed offset can push it
                 // wholly out of the clipped footer on a phone, so it never
                 // comes into view to start.
@@ -115,7 +115,7 @@ export function Footer() {
                 viewport={{ once: true }}
                 transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
             >
-                AUTOMATONS
+                TEAM ARC
             </motion.p>
             <Hallmark className="absolute bottom-3 right-6 h-2.5 w-auto fill-[rgb(196_181_253_/_0.11)] md:bottom-4 md:right-10" />
         </footer>
