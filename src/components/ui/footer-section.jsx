@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, FacebookIcon, InstagramIcon, LinkedinIcon, YoutubeIcon } from 'lucide-react';
-import { Hallmark } from '@/components/site/Hallmark';
+// import { Hallmark } from '@/components/site/Hallmark';
 
 const footerLinks = [
     {
@@ -117,9 +117,9 @@ export function Footer() {
             >
                 TEAM ARC
             </motion.p>
-            <div className="flex justify-end px-6 pb-4 pt-3 md:px-10 md:pb-5">
+            {/* <div className="flex justify-end px-6 pb-4 pt-3 md:px-10 md:pb-5">
                 <Hallmark className="h-2.5 w-auto fill-[rgb(196_181_253_/_0.11)]" />
-            </div>
+            </div> */}
         </footer>
     );
 }
