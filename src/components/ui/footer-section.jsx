@@ -117,7 +117,9 @@ export function Footer() {
             >
                 TEAM ARC
             </motion.p>
-            <Hallmark className="absolute bottom-3 right-6 h-2.5 w-auto fill-[rgb(196_181_253_/_0.11)] md:bottom-4 md:right-10" />
+            <div className="flex justify-end px-6 pb-4 pt-3 md:px-10 md:pb-5">
+                <Hallmark className="h-2.5 w-auto fill-[rgb(196_181_253_/_0.11)]" />
+            </div>
         </footer>
     );
 }
