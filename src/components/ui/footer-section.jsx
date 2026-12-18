@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, FacebookIcon, InstagramIcon, LinkedinIcon, YoutubeIcon } from 'lucide-react';
+import { Hallmark } from '@/components/site/Hallmark';
 
 const footerLinks = [
     {
@@ -116,6 +117,7 @@ export function Footer() {
             >
                 AUTOMATONS
             </motion.p>
+            <Hallmark className="absolute bottom-3 right-6 h-2.5 w-auto fill-[rgb(196_181_253_/_0.11)] md:bottom-4 md:right-10" />
         </footer>
     );
 }
