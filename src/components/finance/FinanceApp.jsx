@@ -7,6 +7,7 @@ import { categoryOrder } from '@/lib/finance/categories';
 import { buildLedger, budgetUsage, EMPTY_FILTERS, filterEntries } from './ledger';
 import { ActivityPanel, BudgetsPanel, Summary } from './panels';
 import { LedgerPanel } from './LedgerPanel';
+import { LedgerCharts } from './LedgerCharts';
 import { EntryDialog } from './EntryDialog';
 import { BudgetDialog } from './BudgetDialog';
 import { TripsView } from './TripsView';
@@ -218,6 +219,7 @@ export function FinanceApp({ session }) {
                         ) : data ? (
                             <div className="mt-8 space-y-6">
                                 <Summary totals={ledger.totals} usage={usage} />
+                                <LedgerCharts ordered={ledger.ordered} entries={data.entries ?? []} budgets={budgets} />
                                 <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
                                     <LedgerPanel
                                         rows={rows}

@@ -6,6 +6,8 @@ import { formatDay, formatDayRange, formatMoney, modeLabel, todayInIndia } from 
 import { TEAM, estimateCost, partyName, tripCategoryLabel, tripStatus, tripSummary } from '@/lib/finance/trips';
 import { tripCsv } from './ledger';
 import { EstimatePanel } from './EstimatePanel';
+import { SERIES_COLORS, estimateVsActual, tripSpendPoints } from './chartData';
+import { ChartCard, LineChart, TargetBars } from './charts';
 import { FigureGrid, StatusBadge, TONE, downloadCsv } from './ui';
 
 /** A file name made from the trip's name. */
@@ -126,11 +128,12 @@ export function TripDetail({ trip, items, isAdmin, today, onEdit, onAdd, onOpen,
             <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
                 <div className="min-w-0 space-y-6">
                     <RecordsPanel records={records} summary={summary} membersById={membersById} isAdmin={isAdmin} hasMembers={trip.members.length > 0} onAdd={onAdd} onOpen={onOpen} />
+                    <SpendingChart trip={trip} items={items} estimate={estimate.total} />
                     <EstimatePanel key={JSON.stringify(trip.estimate ?? {})} trip={trip} spent={summary.spent} isAdmin={isAdmin} onSave={onSaveEstimate} />
                 </div>
                 <div className="space-y-6">
                     <SettlePanel trip={trip} summary={summary} membersById={membersById} isAdmin={isAdmin} hasRecords={records.length > 0} onSettle={onSettle} />
-                    <BreakdownPanel trip={trip} summary={summary} />
+                    <BreakdownPanel trip={trip} items={items} summary={summary} />
                 </div>
             </div>
         </div>
@@ -284,7 +287,31 @@ function SettlePanel({ trip, summary, membersById, isAdmin, hasRecords, onSettle
 }
 
 /** Spending by category, and what each member paid against their own share. */
-function BreakdownPanel({ trip, summary }) {
+/** The running total of spending, against the estimate and the budget. */
+function SpendingChart({ trip, items, estimate }) {
+    const points = useMemo(() => tripSpendPoints(items), [items]);
+    const refs = [
+        { label: 'Estimate', value: estimate },
+        { label: 'Budget', value: trip.budget },
+    ].filter((mark) => mark.value > 0);
+    return (
+        <ChartCard
+            eyebrow="Spending over the trip"
+            title="Running total"
+            empty={points.length === 0 ? 'The chart starts with the first expense.' : null}
+            legend={[{ label: 'Spent so far', color: SERIES_COLORS[0], kind: 'line' }, ...(refs.length ? [{ label: refs.map((mark) => mark.label).join(' and '), color: '#9a9cad', kind: 'dash' }] : [])]}
+            table={{
+                columns: ['Date', 'Spent that day', 'Running total'],
+                rows: points.map((point) => ({ key: point.date, cells: [formatDay(point.date), formatMoney(point.change), formatMoney(point.value)] })),
+            }}
+        >
+            {points.length > 0 && <LineChart points={points} color={SERIES_COLORS[0]} name="Spent so far" refs={refs} endLabel />}
+        </ChartCard>
+    );
+}
+
+function BreakdownPanel({ trip, items, summary }) {
+    const rows = useMemo(() => estimateVsActual(trip, items), [trip, items]);
     if (summary.expenses === 0) return null;
     return (
         <section className="panel p-5 sm:p-6" aria-labelledby="breakdown-title">
@@ -292,19 +319,22 @@ function BreakdownPanel({ trip, summary }) {
             <h3 id="breakdown-title" className="mt-1 text-xl font-semibold tracking-tight">
                 Where it went
             </h3>
-            <ul className="mt-5 space-y-3">
-                {summary.byCategory.map((row) => (
-                    <li key={row.value}>
-                        <div className="flex items-center justify-between gap-3 text-sm">
-                            <span className="text-ink">{row.label}</span>
-                            <span className="font-mono tabular-nums text-mute">{formatMoney(row.amount, { round: true })}</span>
-                        </div>
-                        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/8">
-                            <div className="h-full rounded-full bg-signal" style={{ width: `${(row.amount / summary.spent) * 100}%` }} />
-                        </div>
+            <p className="mt-1 text-sm text-mute">{rows.some((row) => row.target > 0) ? 'Spent against the estimate, line by line.' : 'Spent by category.'}</p>
+            {rows.some((row) => row.target > 0) && (
+                <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-mute">
+                    <li className="inline-flex items-center gap-1.5">
+                        <span aria-hidden className="h-2.5 w-2.5 rounded-[3px]" style={{ background: SERIES_COLORS[0] }} />
+                        Spent
                     </li>
-                ))}
-            </ul>
+                    <li className="inline-flex items-center gap-1.5">
+                        <span aria-hidden className="w-3.5 border-t-[1.5px] border-dashed border-mute" />
+                        Estimate
+                    </li>
+                </ul>
+            )}
+            <div className="mt-5">
+                <TargetBars rows={rows} color={SERIES_COLORS[0]} />
+            </div>
 
             {trip.members.length > 0 && (
                 <>

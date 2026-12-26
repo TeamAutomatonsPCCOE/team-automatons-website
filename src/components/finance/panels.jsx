@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ArrowDownLeft, ArrowUpRight, Pencil, PiggyBank, Plus, Wallet } from 'lucide-react';
 import { formatMoney, formatStamp } from '@/lib/finance/shared';
 import { FigureGrid, TONE } from './ui';
+import { categoryColors } from './chartData';
 
 /** The four figures at the top: balance, money in, money out, budget left. */
 export function Summary({ totals, usage }) {
@@ -43,6 +44,8 @@ export function Summary({ totals, usage }) {
 
 /** Each expense category with what it has spent, against its budget where it has one. */
 export function BudgetsPanel({ usage, isAdmin, onAdd, onEdit, onPick }) {
+    // The same colour each category wears in the spending chart.
+    const colors = useMemo(() => categoryColors(usage.rows.map((row) => row.budget)), [usage]);
     return (
         <section className="panel p-5 sm:p-6" aria-labelledby="budgets-title">
             <div className="flex items-center justify-between gap-3">
@@ -67,7 +70,10 @@ export function BudgetsPanel({ usage, isAdmin, onAdd, onEdit, onPick }) {
                         <li key={budget.id} className="rounded-xl border border-line bg-void/40 p-4">
                             <div className="flex items-start justify-between gap-3">
                                 <button type="button" onClick={() => onPick(budget.id)} className="min-w-0 text-left" title="Show this category's expenses">
-                                    <span className="block truncate font-medium text-ink hover:text-signal-soft">{budget.name}</span>
+                                    <span className="flex items-center gap-2">
+                                        <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ background: colors.get(budget.id) }} />
+                                        <span className="truncate font-medium text-ink hover:text-signal-soft">{budget.name}</span>
+                                    </span>
                                     <span className="mt-0.5 block font-mono text-xs text-dim">
                                         {hasBudget ? `${formatMoney(spent)} of ${formatMoney(budget.amount)}` : `${formatMoney(spent)} spent · no budget set`}
                                     </span>
