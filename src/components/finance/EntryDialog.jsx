@@ -27,7 +27,7 @@ function fromEntry(entry) {
 
 /**
  * Add, change or (for viewers) read one ledger entry. `usage` gives each
- * budget head's remaining amount, shown beside it in the picker.
+ * category's remaining budget, shown beside it in the picker.
  */
 export function EntryDialog({ entry, type = 'debit', budgets, usage, readOnly, onSave, onDelete, onClose }) {
     const [form, setForm] = useState(() => (entry ? fromEntry(entry) : blank(type)));
@@ -36,7 +36,7 @@ export function EntryDialog({ entry, type = 'debit', budgets, usage, readOnly, o
     const [confirming, setConfirming] = useState(false);
     const set = (key) => (event) => setForm((current) => ({ ...current, [key]: event.target.value }));
     const debit = form.type === 'debit';
-    const remaining = new Map(usage.rows.map((row) => [row.budget.id, row.remaining]));
+    const remaining = new Map(usage.rows.filter((row) => row.hasBudget).map((row) => [row.budget.id, row.remaining]));
 
     async function save(event) {
         event.preventDefault();
@@ -171,15 +171,19 @@ export function EntryDialog({ entry, type = 'debit', budgets, usage, readOnly, o
                         {debit ? (
                             <div>
                                 <label htmlFor="entry-head" className={LABEL}>
-                                    Budget head
+                                    Category
                                 </label>
-                                <select id="entry-head" className={FIELD} value={form.budgetId} onChange={set('budgetId')}>
-                                    <option value="">Unbudgeted</option>
+                                <select id="entry-head" className={FIELD} value={form.budgetId} onChange={set('budgetId')} required>
+                                    <option value="" disabled>
+                                        Choose a category
+                                    </option>
                                     {budgets.map((budget) => {
-                                        const left = remaining.get(budget.id) ?? 0;
+                                        const left = remaining.get(budget.id);
+                                        const budgetNote = left === undefined ? '' : left < 0 ? ` · ${formatMoney(-left, { round: true })} over budget` : ` · ${formatMoney(left, { round: true })} left`;
                                         return (
                                             <option key={budget.id} value={budget.id}>
-                                                {budget.name} · {left < 0 ? `${formatMoney(-left, { round: true })} over` : `${formatMoney(left, { round: true })} left`}
+                                                {budget.name}
+                                                {budgetNote}
                                             </option>
                                         );
                                     })}

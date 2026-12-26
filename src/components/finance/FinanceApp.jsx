@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Eye, LoaderCircle, LogOut, RefreshCw, ShieldCheck } from 'lucide-react';
+import { categoryOrder } from '@/lib/finance/categories';
 import { buildLedger, budgetUsage, EMPTY_FILTERS, filterEntries } from './ledger';
 import { ActivityPanel, BudgetsPanel, Summary } from './panels';
 import { LedgerPanel } from './LedgerPanel';
@@ -55,7 +56,7 @@ export function FinanceApp({ session }) {
         return () => document.removeEventListener('visibilitychange', onVisible);
     }, [load]);
 
-    const budgets = useMemo(() => [...(data?.budgets ?? [])].sort((a, b) => a.name.localeCompare(b.name)), [data]);
+    const budgets = useMemo(() => [...(data?.budgets ?? [])].sort(categoryOrder), [data]);
     const budgetsById = useMemo(() => new Map(budgets.map((budget) => [budget.id, budget])), [budgets]);
     const ledger = useMemo(() => buildLedger(data?.entries ?? []), [data]);
     const usage = useMemo(() => budgetUsage(budgets, data?.entries ?? []), [budgets, data]);
@@ -89,8 +90,8 @@ export function FinanceApp({ session }) {
 
     const saveEntry = (form) => send('/api/finance/entries', 'POST', form, form.id ? 'Entry updated.' : form.type === 'debit' ? 'Expense added.' : 'Money in added.');
     const deleteEntry = (id) => send(`/api/finance/entries?id=${encodeURIComponent(id)}`, 'DELETE', null, 'Entry deleted.');
-    const saveBudget = (form) => send('/api/finance/budgets', 'POST', form, form.id ? 'Budget head updated.' : 'Budget head added.');
-    const deleteBudget = (id) => send(`/api/finance/budgets?id=${encodeURIComponent(id)}`, 'DELETE', null, 'Budget head deleted.');
+    const saveBudget = (form) => send('/api/finance/budgets', 'POST', form, form.id ? 'Category updated.' : 'Category added.');
+    const deleteBudget = (id) => send(`/api/finance/budgets?id=${encodeURIComponent(id)}`, 'DELETE', null, 'Category deleted.');
 
     async function signOut() {
         await fetch('/api/finance/session', { method: 'DELETE' }).catch(() => {});
@@ -102,7 +103,7 @@ export function FinanceApp({ session }) {
         load();
     }
 
-    /** Shows one head's entries in the ledger, from the budget list. */
+    /** Shows one category's expenses in the ledger, from the category list. */
     function pickHead(head) {
         setFilters({ ...EMPTY_FILTERS, head: head === 'unbudgeted' ? 'unbudgeted' : `budget:${head}` });
         document.getElementById('ledger-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -171,6 +172,7 @@ export function FinanceApp({ session }) {
                                 balanceById={ledger.balanceById}
                                 budgets={budgets}
                                 budgetsById={budgetsById}
+                                hasUncategorised={usage.unbudgeted > 0}
                                 isAdmin={isAdmin}
                                 onAdd={(type) => setDialog({ kind: 'entry', type })}
                                 onOpen={(entry) => setDialog({ kind: 'entry', entry })}

@@ -18,5 +18,5 @@ export function describeEntry(entry) {
 }
 
 export function describeBudget(budget) {
-    return `Budget head ${budget.name} · ${formatMoney(budget.amount)}`;
+    return `Category ${budget.name}${budget.amount > 0 ? ` · budget ${formatMoney(budget.amount)}` : ' · no budget'}`;
 }

@@ -1,11 +1,14 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { isBuiltIn, withBuiltIns } from './categories';
 
 /*
  * Where the ledger lives. On the live site that is Upstash Redis, reached
  * over its REST API (Vercel → Storage → Upstash for Redis fills in the two
- * environment variables). Entries and budget heads are each a field of a
+ * environment variables). Entries and categories are each a field of a
  * hash, so two people saving different rows never overwrite each other.
+ * Budgets here are the expense categories: the built-in five are always
+ * added to what is stored (see categories.js).
  *
  * In local development, with no Redis set, everything goes to
  * .data/finance.json instead. That file is never used on Vercel, whose disk
@@ -115,7 +118,7 @@ export async function readAll() {
         ]);
         return {
             entries: hashValues(entries),
-            budgets: hashValues(budgets),
+            budgets: withBuiltIns(hashValues(budgets)),
             log: (log ?? []).flatMap((line) => {
                 try {
                     return [JSON.parse(line)];
@@ -126,7 +129,7 @@ export async function readAll() {
         };
     }
     const data = await readFileStore();
-    return { entries: Object.values(data.entries), budgets: Object.values(data.budgets), log: data.log };
+    return { entries: Object.values(data.entries), budgets: withBuiltIns(Object.values(data.budgets)), log: data.log };
 }
 
 async function getOne(kind, id) {
@@ -171,7 +174,12 @@ async function removeOne(kind, id, logLine) {
 export const getEntry = (id) => getOne('entries', id);
 export const saveEntry = (entry, logLine) => putOne('entries', entry, logLine);
 export const deleteEntry = (id, logLine) => removeOne('entries', id, logLine);
-export const getBudget = (id) => getOne('budgets', id);
+/** A category by id; a built-in one exists even before anything is stored for it. */
+export async function getBudget(id) {
+    const stored = await getOne('budgets', id);
+    if (!isBuiltIn(id)) return stored;
+    return withBuiltIns(stored ? [stored] : []).find((category) => category.id === id);
+}
 export const saveBudget = (budget, logLine) => putOne('budgets', budget, logLine);
 export const deleteBudget = (id, logLine) => removeOne('budgets', id, logLine);
 

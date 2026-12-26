@@ -8,7 +8,7 @@ import { FIELD, TONE } from './ui';
 const SMALL_FIELD = FIELD.replace('px-4 py-3', 'px-3 py-2.5').replace('text-[0.95rem]', 'text-sm');
 
 /** The ledger: every entry, filterable, with a running balance. */
-export function LedgerPanel({ rows, allCount, filters, setFilters, balanceById, budgets, budgetsById, isAdmin, onAdd, onOpen }) {
+export function LedgerPanel({ rows, allCount, filters, setFilters, balanceById, budgets, budgetsById, hasUncategorised, isAdmin, onAdd, onOpen }) {
     const set = (key) => (event) => setFilters((current) => ({ ...current, [key]: event.target.value }));
     const sums = sumRows(rows);
     const filtered = isFiltered(filters);
@@ -70,16 +70,16 @@ export function LedgerPanel({ rows, allCount, filters, setFilters, balanceById, 
                     </select>
                 </label>
                 <label>
-                    <span className="sr-only">Head or source</span>
+                    <span className="sr-only">Category or source</span>
                     <select className={SMALL_FIELD} value={filters.head} onChange={set('head')}>
-                        <option value="all">All heads</option>
-                        <optgroup label="Budget heads">
+                        <option value="all">All categories</option>
+                        <optgroup label="Expense categories">
                             {budgets.map((budget) => (
                                 <option key={budget.id} value={`budget:${budget.id}`}>
                                     {budget.name}
                                 </option>
                             ))}
-                            <option value="unbudgeted">Unbudgeted</option>
+                            {hasUncategorised && <option value="unbudgeted">Uncategorised</option>}
                         </optgroup>
                         <optgroup label="Money in from">
                             {SOURCES.map((source) => (
@@ -153,7 +153,7 @@ export function LedgerPanel({ rows, allCount, filters, setFilters, balanceById, 
                         <table className="w-full min-w-[52rem] border-collapse text-sm">
                             <thead>
                                 <tr className="border-b border-line text-left">
-                                    {['Date', 'Particulars', 'Head', 'Mode'].map((label) => (
+                                    {['Date', 'Particulars', 'Category', 'Mode'].map((label) => (
                                         <th key={label} scope="col" className="eyebrow px-3 py-3 font-normal">
                                             {label}
                                         </th>

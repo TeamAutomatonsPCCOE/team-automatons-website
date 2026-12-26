@@ -37,8 +37,8 @@ function link(value) {
 }
 
 /**
- * An entry in the ledger: a debit (money out, an expense against a budget
- * head or unbudgeted) or a credit (money in, from a source).
+ * An entry in the ledger: a debit (money out, an expense filed under a
+ * category) or a credit (money in, from a source).
  */
 export function cleanEntry(body, budgets) {
     if (!body || typeof body !== 'object') return { error: 'Nothing was sent.' };
@@ -57,7 +57,8 @@ export function cleanEntry(body, budgets) {
     let source = '';
     if (type === 'debit') {
         budgetId = typeof body.budgetId === 'string' ? body.budgetId : '';
-        if (budgetId && !budgets.some((budget) => budget.id === budgetId)) return { error: 'That budget head no longer exists. Pick another.' };
+        if (!budgetId) return { error: 'Choose a category for this expense.' };
+        if (!budgets.some((budget) => budget.id === budgetId)) return { error: 'That category no longer exists. Pick another.' };
     } else {
         source = SOURCES.includes(body.source) ? body.source : 'Other';
     }
@@ -79,13 +80,26 @@ export function cleanEntry(body, budgets) {
     };
 }
 
-/** A budget head: a name and the amount set aside for it. */
-export function cleanBudget(body) {
+/** Empty or zero means no budget is set. */
+function isNoAmount(value) {
+    if (value === undefined || value === null) return true;
+    const text = String(value).replace(/[,\s₹]/g, '');
+    return text === '' || /^0+(\.0+)?$/.test(text);
+}
+
+/**
+ * An expense category: a name, and optionally a budget (the amount set
+ * aside for it). A built-in category keeps its own name.
+ */
+export function cleanBudget(body, { builtIn = false } = {}) {
     if (!body || typeof body !== 'object') return { error: 'Nothing was sent.' };
-    const name = line(body.name, 80);
-    if (name.length < 2) return { error: 'Give the budget head a name.' };
-    const amount = toPaise(body.amount);
-    if (amount === null) return { error: 'Enter the amount set aside, above zero.' };
+    const name = builtIn ? '' : line(body.name, 60);
+    if (!builtIn && name.length < 2) return { error: 'Give the category a name.' };
+    let amount = 0;
+    if (!isNoAmount(body.amount)) {
+        amount = toPaise(body.amount);
+        if (amount === null) return { error: 'Enter the budget as an amount, or leave it empty for no budget.' };
+    }
     return { value: { name, amount, notes: paragraph(body.notes, 300) } };
 }
 

@@ -1,4 +1,5 @@
 import { formatDay, modeLabel, paiseToInput } from '@/lib/finance/shared';
+import { categoryOrder } from '@/lib/finance/categories';
 
 /*
  * The arithmetic behind the page, kept apart from the drawing: running
@@ -31,7 +32,10 @@ export function buildLedger(entries) {
     return { ordered, balanceById, totals: { balance, moneyIn, moneyOut, countIn, countOut } };
 }
 
-/** How much of each budget head is spent, plus what was spent outside any head. */
+/**
+ * What each expense category has spent, against its budget where it has
+ * one, plus anything from before categories that is filed under none.
+ */
 export function budgetUsage(budgets, entries) {
     const spent = new Map();
     let unbudgeted = 0;
@@ -40,21 +44,22 @@ export function budgetUsage(budgets, entries) {
         if (entry.budgetId) spent.set(entry.budgetId, (spent.get(entry.budgetId) ?? 0) + entry.amount);
         else unbudgeted += entry.amount;
     }
-    const rows = [...budgets]
-        .sort((a, b) => a.name.localeCompare(b.name))
-        .map((budget) => {
-            const used = spent.get(budget.id) ?? 0;
-            return { budget, spent: used, remaining: budget.amount - used, ratio: budget.amount > 0 ? used / budget.amount : 0 };
-        });
-    const allocated = rows.reduce((sum, row) => sum + row.budget.amount, 0);
-    const used = rows.reduce((sum, row) => sum + row.spent, 0);
+    const rows = [...budgets].sort(categoryOrder).map((budget) => {
+        const used = spent.get(budget.id) ?? 0;
+        const hasBudget = budget.amount > 0;
+        return { budget, spent: used, hasBudget, remaining: budget.amount - used, ratio: hasBudget ? used / budget.amount : 0 };
+    });
+    // Budget totals count only the categories that have a budget set.
+    const budgeted = rows.filter((row) => row.hasBudget);
+    const allocated = budgeted.reduce((sum, row) => sum + row.budget.amount, 0);
+    const used = budgeted.reduce((sum, row) => sum + row.spent, 0);
     return { rows, unbudgeted, allocated, used, remaining: allocated - used };
 }
 
-/** Which head an entry is filed under, in words. */
+/** The category (money out) or source (money in) an entry is filed under, in words. */
 export function headName(entry, budgetsById) {
     if (entry.type === 'credit') return entry.source || 'Other';
-    return entry.budgetId ? budgetsById.get(entry.budgetId)?.name ?? 'Removed head' : 'Unbudgeted';
+    return entry.budgetId ? budgetsById.get(entry.budgetId)?.name ?? 'Removed category' : 'Uncategorised';
 }
 
 export const EMPTY_FILTERS = { search: '', type: 'all', head: 'all', from: '', to: '', order: 'newest' };
@@ -103,7 +108,7 @@ function cell(value) {
 }
 
 export function toCsv(rows, balanceById, budgetsById) {
-    const header = ['Date', 'Type', 'Particulars', 'Head / source', 'Paid to / received from', 'Mode', 'Reference', 'Money out (INR)', 'Money in (INR)', 'Balance (INR)', 'Receipt', 'Notes', 'Added by'];
+    const header = ['Date', 'Type', 'Particulars', 'Category / source', 'Paid to / received from', 'Mode', 'Reference', 'Money out (INR)', 'Money in (INR)', 'Balance (INR)', 'Receipt', 'Notes', 'Added by'];
     const lines = rows.map((entry) =>
         [
             formatDay(entry.date),
