@@ -94,8 +94,8 @@ export function StatusBadge({ status }) {
 }
 
 /** Saves text as a CSV file in the browser. */
-export function downloadCsv(text, filename) {
-    const blob = new Blob([text], { type: 'text/csv;charset=utf-8' });
+/** Saves a Blob as a download with the given file name. */
+export function downloadBlob(blob, filename) {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
@@ -103,7 +103,12 @@ export function downloadCsv(text, filename) {
     document.body.append(link);
     link.click();
     link.remove();
-    URL.revokeObjectURL(url);
+    // Some browsers read the file after the click returns, so let go of it a moment later.
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function downloadCsv(text, filename) {
+    downloadBlob(new Blob([text], { type: 'text/csv;charset=utf-8' }), filename);
 }
 
 /** A short message that says what just happened, or what went wrong. */

@@ -1,20 +1,37 @@
 'use client';
 
-import { ArrowDownLeft, ArrowUpRight, ChevronRight, Download, Paperclip, Plus, Search, X } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowDownLeft, ArrowUpRight, ChevronRight, Download, FileText, LoaderCircle, Paperclip, Plus, Search, X } from 'lucide-react';
 import { SOURCES, formatDay, formatMoney, modeLabel, todayInIndia } from '@/lib/finance/shared';
 import { EMPTY_FILTERS, headName, isFiltered, sumRows, toCsv } from './ledger';
-import { FIELD, TONE, downloadCsv } from './ui';
+import { FIELD, TONE, downloadBlob, downloadCsv } from './ui';
 
 const SMALL_FIELD = FIELD.replace('px-4 py-3', 'px-3 py-2.5').replace('text-[0.95rem]', 'text-sm');
 
 /** The ledger: every entry, filterable, with a running balance. */
-export function LedgerPanel({ rows, allCount, filters, setFilters, balanceById, budgets, budgetsById, hasUncategorised, isAdmin, onAdd, onOpen }) {
+export function LedgerPanel({ rows, allCount, filters, setFilters, balanceById, budgets, budgetsById, hasUncategorised, usage, totals, generatedBy, isAdmin, onAdd, onOpen, onNotice }) {
     const set = (key) => (event) => setFilters((current) => ({ ...current, [key]: event.target.value }));
     const sums = sumRows(rows);
     const filtered = isFiltered(filters);
 
+    const [makingPdf, setMakingPdf] = useState(false);
+
     function exportCsv() {
         downloadCsv(toCsv(rows, balanceById, budgetsById), `team-arc-finance-${todayInIndia()}.csv`);
+    }
+
+    // The PDF library is large, so it loads only when someone asks for a PDF.
+    async function exportPdf() {
+        setMakingPdf(true);
+        try {
+            const { makeLedgerPdf } = await import('./ledgerPdf');
+            const blob = makeLedgerPdf({ rows, allCount, balanceById, budgetsById, usage, totals, filters, generatedBy });
+            downloadBlob(blob, `team-arc-finance-${todayInIndia()}.pdf`);
+        } catch {
+            onNotice?.({ tone: 'error', text: 'The PDF could not be made. Check your connection and try again.' });
+        } finally {
+            setMakingPdf(false);
+        }
     }
 
     return (
@@ -42,6 +59,17 @@ export function LedgerPanel({ rows, allCount, filters, setFilters, balanceById, 
                     <button type="button" onClick={exportCsv} disabled={rows.length === 0} className="btn btn-ghost px-4! py-2.5! text-sm disabled:opacity-50" title="Download what is shown as a spreadsheet">
                         <Download className="h-4 w-4" aria-hidden />
                         CSV
+                    </button>
+                    <button
+                        type="button"
+                        onClick={exportPdf}
+                        disabled={rows.length === 0 || makingPdf}
+                        aria-busy={makingPdf}
+                        className="btn btn-ghost px-4! py-2.5! text-sm disabled:opacity-50"
+                        title="Download what is shown as a PDF statement"
+                    >
+                        {makingPdf ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden /> : <FileText className="h-4 w-4" aria-hidden />}
+                        PDF
                     </button>
                 </div>
             </div>

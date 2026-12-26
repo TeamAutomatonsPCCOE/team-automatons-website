@@ -15,6 +15,8 @@
     "cloudinary": "^2.8.0",
     "clsx": "^2.1.1",
     "gl-matrix": "^3.4.4",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
     "lenis": "^1.3.31",
     "lucide-react": "^0.562.0",
     "motion": "^12.23.26",

@@ -230,9 +230,13 @@ export function FinanceApp({ session }) {
                                         budgets={budgets}
                                         budgetsById={budgetsById}
                                         hasUncategorised={usage.unbudgeted > 0}
+                                        usage={usage}
+                                        totals={ledger.totals}
+                                        generatedBy={session.name}
                                         isAdmin={isAdmin}
                                         onAdd={(type) => setDialog({ kind: 'entry', type })}
                                         onOpen={(entry) => setDialog({ kind: 'entry', entry })}
+                                        onNotice={setNotice}
                                     />
                                     <div className="space-y-6">
                                         <BudgetsPanel
