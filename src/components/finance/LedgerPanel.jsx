@@ -3,7 +3,7 @@
 import { ArrowDownLeft, ArrowUpRight, ChevronRight, Download, Paperclip, Plus, Search, X } from 'lucide-react';
 import { SOURCES, formatDay, formatMoney, modeLabel, todayInIndia } from '@/lib/finance/shared';
 import { EMPTY_FILTERS, headName, isFiltered, sumRows, toCsv } from './ledger';
-import { FIELD, TONE } from './ui';
+import { FIELD, TONE, downloadCsv } from './ui';
 
 const SMALL_FIELD = FIELD.replace('px-4 py-3', 'px-3 py-2.5').replace('text-[0.95rem]', 'text-sm');
 
@@ -14,15 +14,7 @@ export function LedgerPanel({ rows, allCount, filters, setFilters, balanceById, 
     const filtered = isFiltered(filters);
 
     function exportCsv() {
-        const blob = new Blob([toCsv(rows, balanceById, budgetsById)], { type: 'text/csv;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `team-arc-finance-${todayInIndia()}.csv`;
-        document.body.append(link);
-        link.click();
-        link.remove();
-        URL.revokeObjectURL(url);
+        downloadCsv(toCsv(rows, balanceById, budgetsById), `team-arc-finance-${todayInIndia()}.csv`);
     }
 
     return (

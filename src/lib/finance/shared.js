@@ -56,6 +56,16 @@ export function formatDay(day) {
     return day ? DAY.format(new Date(`${day}T00:00:00Z`)) : '';
 }
 
+const DAY_NO_YEAR = new Intl.DateTimeFormat('en-IN', { day: '2-digit', month: 'short', timeZone: 'UTC' });
+
+/** "10 Mar – 14 Mar 2027", or one day when there is no end. */
+export function formatDayRange(start, end) {
+    if (!start) return '';
+    if (!end || end === start) return formatDay(start);
+    const sameYear = start.slice(0, 4) === end.slice(0, 4);
+    return `${sameYear ? DAY_NO_YEAR.format(new Date(`${start}T00:00:00Z`)) : formatDay(start)} – ${formatDay(end)}`;
+}
+
 /** An ISO timestamp as Pune clock time, for the activity log. */
 export function formatStamp(iso) {
     return iso ? STAMP.format(new Date(iso)) : '';

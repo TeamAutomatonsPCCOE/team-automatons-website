@@ -1,15 +1,38 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
-import { Eye, LoaderCircle, LogOut, RefreshCw, ShieldCheck } from 'lucide-react';
+import { BookOpen, Eye, LoaderCircle, LogOut, Plane, RefreshCw, ShieldCheck } from 'lucide-react';
 import { categoryOrder } from '@/lib/finance/categories';
 import { buildLedger, budgetUsage, EMPTY_FILTERS, filterEntries } from './ledger';
 import { ActivityPanel, BudgetsPanel, Summary } from './panels';
 import { LedgerPanel } from './LedgerPanel';
 import { EntryDialog } from './EntryDialog';
 import { BudgetDialog } from './BudgetDialog';
+import { TripsView } from './TripsView';
 import { Logo, Notice } from './ui';
+
+/*
+ * Which section is open lives in the address (#ledger, #trips, #trips/<id>),
+ * so a trip can be linked to and the back button works.
+ */
+function subscribeToHash(callback) {
+    window.addEventListener('hashchange', callback);
+    return () => window.removeEventListener('hashchange', callback);
+}
+const readHash = () => window.location.hash;
+const serverHash = () => '';
+
+function routeFrom(hash) {
+    if (hash.startsWith('#trips/')) return { view: 'trips', tripId: decodeURIComponent(hash.slice('#trips/'.length)) || null };
+    if (hash === '#trips') return { view: 'trips', tripId: null };
+    return { view: 'ledger', tripId: null };
+}
+
+const SECTIONS = [
+    { view: 'ledger', href: '#ledger', label: 'Ledger', icon: BookOpen },
+    { view: 'trips', href: '#trips', label: 'Trips', icon: Plane },
+];
 
 /**
  * The finance page once signed in. Everyone sees the same figures; only an
@@ -25,7 +48,14 @@ export function FinanceApp({ session }) {
     const [notice, setNotice] = useState(null);
     const [dialog, setDialog] = useState(null);
     const [filters, setFilters] = useState(EMPTY_FILTERS);
+    const [tripsKey, setTripsKey] = useState(0);
     const clearNotice = useCallback(() => setNotice(null), []);
+    const { view, tripId } = routeFrom(useSyncExternalStore(subscribeToHash, readHash, serverHash));
+
+    // A new section or trip starts at the top of the page.
+    useEffect(() => {
+        window.scrollTo({ top: 0 });
+    }, [view, tripId]);
 
     const load = useCallback(async () => {
         try {
@@ -101,6 +131,7 @@ export function FinanceApp({ session }) {
     function refresh() {
         setRefreshing(true);
         load();
+        setTripsKey((key) => key + 1);
     }
 
     /** Shows one category's expenses in the ledger, from the category list. */
@@ -149,47 +180,73 @@ export function FinanceApp({ session }) {
                     </p>
                 </div>
 
-                {problem && (
-                    <p role="alert" className="mt-6 rounded-xl border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
-                        {problem}
-                    </p>
-                )}
+                <nav aria-label="Finance sections" className="mt-6 inline-flex rounded-full border border-line bg-void/50 p-1">
+                    {SECTIONS.map((section) => {
+                        const active = view === section.view;
+                        const Icon = section.icon;
+                        return (
+                            <a
+                                key={section.view}
+                                href={section.href}
+                                aria-current={active ? 'page' : undefined}
+                                className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${active ? 'bg-signal/20 text-ink' : 'text-mute hover:text-ink'}`}
+                            >
+                                <Icon className="h-4 w-4" aria-hidden />
+                                {section.label}
+                            </a>
+                        );
+                    })}
+                </nav>
 
-                {!data && !problem ? (
-                    <div className="mt-16 flex items-center justify-center gap-3 text-mute">
-                        <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden />
-                        Loading the ledger
+                {view === 'trips' ? (
+                    <div className="mt-8">
+                        <TripsView isAdmin={isAdmin} tripId={tripId} refreshKey={tripsKey} onNotice={setNotice} />
                     </div>
-                ) : data ? (
-                    <div className="mt-8 space-y-6">
-                        <Summary totals={ledger.totals} usage={usage} />
-                        <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
-                            <LedgerPanel
-                                rows={rows}
-                                allCount={ledger.ordered.length}
-                                filters={filters}
-                                setFilters={setFilters}
-                                balanceById={ledger.balanceById}
-                                budgets={budgets}
-                                budgetsById={budgetsById}
-                                hasUncategorised={usage.unbudgeted > 0}
-                                isAdmin={isAdmin}
-                                onAdd={(type) => setDialog({ kind: 'entry', type })}
-                                onOpen={(entry) => setDialog({ kind: 'entry', entry })}
-                            />
-                            <div className="space-y-6">
-                                <BudgetsPanel
-                                    usage={usage}
-                                    isAdmin={isAdmin}
-                                    onAdd={() => setDialog({ kind: 'budget' })}
-                                    onEdit={(budget) => setDialog({ kind: 'budget', budget })}
-                                    onPick={pickHead}
-                                />
-                                <ActivityPanel log={data.log ?? []} />
+                ) : (
+                    <>
+                        {problem && (
+                            <p role="alert" className="mt-6 rounded-xl border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+                                {problem}
+                            </p>
+                        )}
+
+                        {!data && !problem ? (
+                            <div className="mt-16 flex items-center justify-center gap-3 text-mute">
+                                <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden />
+                                Loading the ledger
                             </div>
-                        </div>
-                    </div>
-                ) : null}
+                        ) : data ? (
+                            <div className="mt-8 space-y-6">
+                                <Summary totals={ledger.totals} usage={usage} />
+                                <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+                                    <LedgerPanel
+                                        rows={rows}
+                                        allCount={ledger.ordered.length}
+                                        filters={filters}
+                                        setFilters={setFilters}
+                                        balanceById={ledger.balanceById}
+                                        budgets={budgets}
+                                        budgetsById={budgetsById}
+                                        hasUncategorised={usage.unbudgeted > 0}
+                                        isAdmin={isAdmin}
+                                        onAdd={(type) => setDialog({ kind: 'entry', type })}
+                                        onOpen={(entry) => setDialog({ kind: 'entry', entry })}
+                                    />
+                                    <div className="space-y-6">
+                                        <BudgetsPanel
+                                            usage={usage}
+                                            isAdmin={isAdmin}
+                                            onAdd={() => setDialog({ kind: 'budget' })}
+                                            onEdit={(budget) => setDialog({ kind: 'budget', budget })}
+                                            onPick={pickHead}
+                                        />
+                                        <ActivityPanel log={data.log ?? []} />
+                                    </div>
+                                </div>
+                            </div>
+                        ) : null}
+                    </>
+                )}
             </main>
 
             {dialog?.kind === 'entry' && (

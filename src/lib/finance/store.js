@@ -8,7 +8,8 @@ import { isBuiltIn, withBuiltIns } from './categories';
  * environment variables). Entries and categories are each a field of a
  * hash, so two people saving different rows never overwrite each other.
  * Budgets here are the expense categories: the built-in five are always
- * added to what is stored (see categories.js).
+ * added to what is stored (see categories.js). Trips and their records
+ * (expenses and payments) are two more hashes, kept apart from the ledger.
  *
  * In local development, with no Redis set, everything goes to
  * .data/finance.json instead. That file is never used on Vercel, whose disk
@@ -18,6 +19,8 @@ import { isBuiltIn, withBuiltIns } from './categories';
 const KEYS = {
     entries: 'arc:finance:entries',
     budgets: 'arc:finance:budgets',
+    trips: 'arc:finance:trips',
+    tripItems: 'arc:finance:trip-items',
     log: 'arc:finance:log',
     attempts: (who) => `arc:finance:attempts:${who}`,
 };
@@ -81,9 +84,9 @@ const attemptsInMemory = new Map();
 async function readFileStore() {
     try {
         const data = JSON.parse(await readFile(FILE, 'utf8'));
-        return { entries: data.entries ?? {}, budgets: data.budgets ?? {}, log: data.log ?? [] };
+        return { entries: data.entries ?? {}, budgets: data.budgets ?? {}, trips: data.trips ?? {}, tripItems: data.tripItems ?? {}, log: data.log ?? [] };
     } catch {
-        return { entries: {}, budgets: {}, log: [] };
+        return { entries: {}, budgets: {}, trips: {}, tripItems: {}, log: [] };
     }
 }
 
@@ -182,6 +185,43 @@ export async function getBudget(id) {
 }
 export const saveBudget = (budget, logLine) => putOne('budgets', budget, logLine);
 export const deleteBudget = (id, logLine) => removeOne('budgets', id, logLine);
+
+/** Every trip and every trip record. */
+export async function readTrips() {
+    if (ensure() === 'redis') {
+        const [trips, items] = await redis([
+            ['HGETALL', KEYS.trips],
+            ['HGETALL', KEYS.tripItems],
+        ]);
+        return { trips: hashValues(trips), items: hashValues(items) };
+    }
+    const data = await readFileStore();
+    return { trips: Object.values(data.trips), items: Object.values(data.tripItems) };
+}
+
+export const getTrip = (id) => getOne('trips', id);
+export const saveTrip = (trip, logLine) => putOne('trips', trip, logLine);
+export const getTripItem = (id) => getOne('tripItems', id);
+export const saveTripItem = (item, logLine) => putOne('tripItems', item, logLine);
+export const deleteTripItem = (id, logLine) => removeOne('tripItems', id, logLine);
+
+/** Deletes a trip together with all of its records. */
+export async function deleteTripAndItems(id, itemIds, logLine) {
+    if (ensure() === 'redis') {
+        await redis([
+            ['HDEL', KEYS.trips, id],
+            ...(itemIds.length ? [['HDEL', KEYS.tripItems, ...itemIds]] : []),
+            ['LPUSH', KEYS.log, JSON.stringify(logLine)],
+            ['LTRIM', KEYS.log, 0, LOG_LENGTH - 1],
+        ]);
+        return;
+    }
+    await changeFileStore((data) => {
+        delete data.trips[id];
+        for (const itemId of itemIds) delete data.tripItems[itemId];
+        data.log = [logLine, ...data.log].slice(0, LOG_LENGTH);
+    });
+}
 
 /**
  * Counts a failed sign-in from this address and returns how many there have

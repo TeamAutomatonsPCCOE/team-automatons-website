@@ -1,5 +1,6 @@
 import { formatDay, modeLabel, paiseToInput } from '@/lib/finance/shared';
 import { categoryOrder } from '@/lib/finance/categories';
+import { TEAM, partyName, tripCategoryLabel } from '@/lib/finance/trips';
 
 /*
  * The arithmetic behind the page, kept apart from the drawing: running
@@ -129,5 +130,32 @@ export function toCsv(rows, balanceById, budgetsById) {
             .join(','),
     );
     // The byte-order mark makes Excel read the rupee sign and names correctly.
+    return `\uFEFF${[header.map(cell).join(','), ...lines].join('\r\n')}`;
+}
+
+/** One trip's expenses and payments as a spreadsheet. */
+export function tripCsv(trip, items) {
+    const members = new Map(trip.members.map((member) => [member.id, member]));
+    const name = (id) => partyName(id, members);
+    const header = ['Date', 'Type', 'Particulars', 'Category', 'Amount (INR)', 'Paid by', 'Borne by / paid to', 'Mode', 'Receipt', 'Notes', 'Added by'];
+    const lines = items.map((item) => {
+        const payment = item.kind === 'payment';
+        const bearer = item.split === 'members' ? `Split: ${item.sharedBy.map(name).join(', ')}` : name(TEAM);
+        return [
+            formatDay(item.date),
+            payment ? 'Payment' : 'Expense',
+            payment ? `${name(item.from)} paid ${name(item.to)}` : item.particulars,
+            payment ? '' : tripCategoryLabel(item.category),
+            paiseToInput(item.amount),
+            name(payment ? item.from : item.paidBy),
+            payment ? name(item.to) : bearer,
+            modeLabel(item.mode),
+            item.receipt ?? '',
+            item.notes,
+            item.updatedBy ? `${item.createdBy} (edited by ${item.updatedBy})` : item.createdBy,
+        ]
+            .map(cell)
+            .join(',');
+    });
     return `\uFEFF${[header.map(cell).join(','), ...lines].join('\r\n')}`;
 }

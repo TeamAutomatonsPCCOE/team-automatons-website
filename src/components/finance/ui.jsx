@@ -61,6 +61,51 @@ export function Dialog({ title, eyebrow, onClose, children, footer, width = 'max
     );
 }
 
+/** A row of headline figures: label, value, a note under it, and an icon. */
+export function FigureGrid({ label, cards }) {
+    return (
+        <section aria-label={label} className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+            {cards.map((card) => {
+                const Icon = card.icon;
+                return (
+                    <div key={card.label} className="panel p-4 sm:p-5">
+                        <div className="flex items-center justify-between">
+                            <p className="eyebrow">{card.label}</p>
+                            <Icon className={`h-4 w-4 ${card.tone}`} aria-hidden />
+                        </div>
+                        <p className={`mt-3 whitespace-nowrap font-mono text-[0.95rem] font-semibold tracking-tight tabular-nums sm:text-2xl ${card.tone}`}>{card.value}</p>
+                        <p className="mt-1 text-xs text-dim">{card.note}</p>
+                    </div>
+                );
+            })}
+        </section>
+    );
+}
+
+const STATUS_TONE = {
+    Upcoming: 'border-signal-soft/40 text-signal-soft',
+    'On now': 'border-emerald-300/40 text-emerald-300',
+    Done: 'border-line-strong text-mute',
+};
+
+/** Upcoming, On now or Done, for a trip. */
+export function StatusBadge({ status }) {
+    return <span className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs ${STATUS_TONE[status] ?? STATUS_TONE.Done}`}>{status}</span>;
+}
+
+/** Saves text as a CSV file in the browser. */
+export function downloadCsv(text, filename) {
+    const blob = new Blob([text], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+}
+
 /** A short message that says what just happened, or what went wrong. */
 export function Notice({ notice, onDone }) {
     useEffect(() => {
